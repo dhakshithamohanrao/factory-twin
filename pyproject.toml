@@ -1,6 +1,6 @@
 [project]
 name = "factory-twin"
-version = "0.0.1"
+version = "0.1.0"
 description = "A simulated factory, a digital twin that mirrors it, and planners that repair the schedule when a machine fails"
 readme = "README.md"
 license = { text = "MIT" }
@@ -16,6 +16,9 @@ dependencies = [
     "simpy>=4.1.1",
 ]
 
+[project.scripts]
+factory-twin = "factory_twin.cli:main"
+
 [dependency-groups]
 dev = [
     "hypothesis>=6.120",
@@ -23,6 +26,7 @@ dev = [
     "pre-commit>=4",
     "pytest>=8.3",
     "pytest-cov>=6",
+    "pytest-xdist>=3.6",
     "ruff>=0.9",
     "types-PyYAML",
 ]
@@ -56,5 +60,5 @@ ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "-q"
+addopts = "-q -n 3"
 markers = ["slow: takes more than a few seconds"]
