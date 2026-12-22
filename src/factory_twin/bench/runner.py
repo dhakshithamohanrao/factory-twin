@@ -22,7 +22,8 @@ from factory_twin.twin.state import StateTracker
 PLANNERS = ("wait", *RULES, "cpsat", "cpsat-worst", "robust", "oracle")
 WORST_FIRST = Weights(worst=10)
 """Puts the latest order first. One minute there counts like ten minutes elsewhere."""
-FIRST_PLAN = SolverSettings(seconds=8)
+FIRST_PLAN = SolverSettings(seconds=600, work_limit=6)
+"""Counts work instead of time. The due dates follow from this plan, so it must be repeatable."""
 
 
 @dataclass(frozen=True)

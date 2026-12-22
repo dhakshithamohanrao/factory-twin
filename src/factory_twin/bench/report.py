@@ -27,6 +27,7 @@ NAMES = {
     "fifo": "First in, first out",
     "spt": "Shortest time first",
     "edd": "Earliest due date",
+    "slack": "Least slack first",
     "cpsat": "CP-SAT, least total delay",
     "cpsat-worst": "CP-SAT, protect the worst order",
     "robust": "Robust CP-SAT",

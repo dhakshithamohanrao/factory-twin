@@ -1,4 +1,4 @@
-"""Planners without optimization: wait for the repair, and three dispatching rules."""
+"""Planners without optimization: wait for the repair, and four dispatching rules."""
 
 from __future__ import annotations
 
@@ -46,10 +46,22 @@ def keep_old_sequences(problem: Problem) -> Sequences:
 Rule = Callable[[Problem, Task, int], tuple[float, ...]]
 """Lower goes first. The number is the time at which the task became ready."""
 
+
+def work_left(problem: Problem, task: Task) -> int:
+    """Minutes this order still needs from this step on, on its fastest machines."""
+    later = (t for t in problem.tasks.values() if t.order == task.order and t.step >= task.step)
+    return sum(min(t.minutes.values()) for t in later)
+
+
 RULES: dict[str, Rule] = {
     "fifo": lambda problem, task, ready: (ready,),
     "spt": lambda problem, task, ready: (min(task.minutes.values()),),
-    "edd": lambda problem, task, ready: (problem.orders[task.order].due,),
+    "slack": lambda problem, task, ready: (
+        problem.orders[task.order].due - work_left(problem, task),
+    ),
+    "slack": lambda problem, task, ready: (
+        problem.orders[task.order].due - work_left(problem, task),
+    ),
 }
 
 
@@ -57,6 +69,7 @@ class Dispatching:
     """Gives the next free machine a ready step, chosen by a simple rule.
 
     fifo: first in, first out. spt: shortest processing time. edd: earliest due date.
+    slack: least time left until the due date after subtracting the work left.
     """
 
     def __init__(self, rule: str) -> None:

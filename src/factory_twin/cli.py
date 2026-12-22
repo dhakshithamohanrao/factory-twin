@@ -88,6 +88,17 @@ def uncertainty(args: argparse.Namespace) -> None:
     print(run_study(seeds, args.configs, args.out, args.draws, args.parallel, args.resume))
 
 
+def train(args: argparse.Namespace) -> None:
+    from factory_twin.bench.scenario import load_scenario
+    from factory_twin.rl.results import POLICIES
+    from factory_twin.rl.train import Settings
+    from factory_twin.rl.train import train as train_seed
+
+    factory = load_scenario("S1", args.configs)[1]
+    for seed in args.seeds:
+        train_seed(factory, seed, args.out or POLICIES, args.cache, Settings())
+
+
 def demo(args: argparse.Namespace) -> None:
     from factory_twin.bench.runner import build_case, make_planner, run_case
     from factory_twin.bench.scenario import load_scenario
@@ -202,6 +213,13 @@ def main() -> None:
     unc.add_argument("--out", type=Path, default=Path("experiments/results/dev"))
     unc.add_argument("--resume", type=Path, help="keep finished order sets here and continue")
     unc.set_defaults(run=uncertainty)
+
+    tra = commands.add_parser("train", help="train the learning planner (needs --group rl)")
+    tra.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2, 3, 4])
+    tra.add_argument("--configs", type=Path, default=Path("configs"))
+    tra.add_argument("--cache", type=Path, default=Path("runs/rl"))
+    tra.add_argument("--out", type=Path, help="default: the policies inside the package")
+    tra.set_defaults(run=train)
 
     dem = commands.add_parser("demo", help="show one scenario with and without replanning")
     dem.add_argument("--scenario", default="S1")

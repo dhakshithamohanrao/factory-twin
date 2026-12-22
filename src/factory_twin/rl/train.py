@@ -78,7 +78,7 @@ def policy_delay(policy: Policy, problems: Sequence[Problem]) -> float:
 
 
 def reference_delays(problems: Sequence[Problem]) -> dict[str, float]:
-    """A random policy and the three rules, in the same situations."""
+    """A random policy, the four rules, in the same situations."""
     rng = np.random.default_rng(0)
     result = {
         "random": np.mean(
