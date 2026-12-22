@@ -1,0 +1,5 @@
+name: S2
+title: M6 fails for two hours
+tests: No other machine can assemble, so waiting is the honest answer.
+outages:
+  - { machine: M6, start: 180, duration: 120, estimate: 120 }

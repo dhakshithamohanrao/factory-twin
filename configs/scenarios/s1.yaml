@@ -1,0 +1,5 @@
+name: S1
+title: M3 fails for four hours
+tests: The main demo. The repair takes exactly as long as announced.
+outages:
+  - { machine: M3, start: 120, duration: 240, estimate: 240 }

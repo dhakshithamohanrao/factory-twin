@@ -1,0 +1,6 @@
+name: S3
+title: M3 and M5 fail together
+tests: Combined disruption. M4 is the only machine left for milling and drilling.
+outages:
+  - { machine: M3, start: 120, duration: 240, estimate: 240 }
+  - { machine: M5, start: 120, duration: 120, estimate: 120 }

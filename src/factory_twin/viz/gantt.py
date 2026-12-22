@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
@@ -36,16 +36,17 @@ def draw_gantt(
     end: float | None = None,
     now: float | None = None,
     planned: Sequence[Assignment] = (),
+    repairs: Mapping[str, float] | None = None,
     late: set[str] | None = None,
     shift_start: str = "08:00",
 ) -> None:
-    """Bars for past work, and pale bars for `planned` steps after `now`."""
+    """Bars for past work, and pale bars for `planned` steps and `repairs` after `now`."""
     if late is None:
         finish = order_finish_times(events)
         late = {o.id for o in orders if finish.get(o.id, 0) > o.due + 1e-6}
     machines = [str(e.machine) for e in events if e.type is EventType.MACHINE_REGISTERED]
     row = {m: i for i, m in enumerate(machines)}
-    periods = work_periods(events)
+    periods = work_periods(events, now or 0)
     end = end or max(p.end for p in periods)
 
     def bar(machine: str, start: float, stop: float, **style: Any) -> None:
@@ -61,10 +62,13 @@ def draw_gantt(
             bar(p.machine, p.start, p.end, color=DOWN, edgecolor=MUTED, hatch="////")
             continue
         color = LATE if p.order in late else ON_TIME
+        filled = p.outcome != "lost"
         # Work that was cut off by a failure is lost, so it is drawn as an outline.
-        bar(p.machine, p.start, p.end, facecolor=color if p.completed else SURFACE,
-            edgecolor=SURFACE if p.completed else color)  # fmt: skip
-        label(p.machine, p.start, p.end, p.order, SURFACE if p.completed else INK)
+        bar(p.machine, p.start, p.end, facecolor=color if filled else SURFACE,
+            edgecolor=SURFACE if filled else color)  # fmt: skip
+        label(p.machine, p.start, p.end, p.order, SURFACE if filled else INK)
+    for machine, until in (repairs or {}).items():
+        bar(machine, now or 0, until, color=DOWN, alpha=0.4, edgecolor=MUTED, hatch="////")
     for a in planned:
         color = LATE if a.order_id in late else ON_TIME
         bar(a.machine, a.start, a.end, color=color, alpha=0.3, edgecolor=SURFACE)

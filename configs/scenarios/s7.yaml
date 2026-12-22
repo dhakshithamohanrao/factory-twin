@@ -1,0 +1,5 @@
+name: S7
+title: The M3 repair takes two to seven hours
+tests: Uncertain repair times. The technician says four hours in every case.
+outages:
+  - { machine: M3, start: 120, duration: [120, 420], estimate: 240 }

@@ -1,10 +1,6 @@
 from __future__ import annotations
 
-import os
 from pathlib import Path
-
-# Each test process would otherwise reserve memory for one thread per core.
-os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 
 import pytest
 

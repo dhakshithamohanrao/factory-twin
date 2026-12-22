@@ -1,0 +1,6 @@
+name: S6
+title: 50 orders on 15 machines, M3 fails
+tests: Scaling and time limits.
+factory: large
+outages:
+  - { machine: M3, start: 120, duration: 240, estimate: 240 }

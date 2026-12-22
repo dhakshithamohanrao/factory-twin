@@ -3,12 +3,15 @@
 from __future__ import annotations
 
 from collections.abc import Iterable, Sequence
+from typing import Literal
 
 from factory_twin.domain.models import Event, EventType, Frozen, Order
 
 
 class Kpis(Frozen):
     average_delay: float
+    priority_delay: float
+    """Average delay with each order weighted by its priority."""
     worst_delay: float
     on_time_share: float
     makespan: float
@@ -24,17 +27,18 @@ class WorkPeriod(Frozen):
     end: float
     order: str | None = None
     step: int | None = None
-    completed: bool = True
+    outcome: Literal["done", "lost", "open"] = "done"
+    """Lost work was cut off by a failure. Open periods go on after the end of the log."""
 
 
-def work_periods(events: Iterable[Event]) -> list[WorkPeriod]:
-    """Turn the log into bars. Periods still open at the end of the log are closed there."""
+def work_periods(events: Iterable[Event], until: float = 0.0) -> list[WorkPeriod]:
+    """Turn the log into bars. Open periods run to the last event, or to `until` if later."""
     open_work: dict[str, Event] = {}
     open_down: dict[str, Event] = {}
     periods: list[WorkPeriod] = []
-    last = 0.0
+    last = until
 
-    def close(start: Event, end: float, completed: bool) -> None:
+    def close(start: Event, end: float, outcome: Literal["done", "lost", "open"]) -> None:
         periods.append(
             WorkPeriod(
                 machine=str(start.machine),
@@ -42,7 +46,7 @@ def work_periods(events: Iterable[Event]) -> list[WorkPeriod]:
                 end=end,
                 order=start.order,
                 step=start.step,
-                completed=completed,
+                outcome=outcome,
             )
         )
 
@@ -52,13 +56,14 @@ def work_periods(events: Iterable[Event]) -> list[WorkPeriod]:
         if e.type is EventType.SETUP_STARTED:
             open_work[machine] = e
         elif e.type in (EventType.STEP_FINISHED, EventType.STEP_INTERRUPTED):
-            close(open_work.pop(machine), e.time, e.type is EventType.STEP_FINISHED)
+            done = e.type is EventType.STEP_FINISHED
+            close(open_work.pop(machine), e.time, "done" if done else "lost")
         elif e.type is EventType.MACHINE_DOWN:
             open_down[machine] = e
         elif e.type is EventType.MACHINE_UP:
-            close(open_down.pop(machine), e.time, True)
+            close(open_down.pop(machine), e.time, "done")
     for start in [*open_work.values(), *open_down.values()]:
-        close(start, last, False)
+        close(start, last, "open")
     return sorted(periods, key=lambda p: (p.start, p.machine))
 
 
@@ -94,6 +99,8 @@ def calculate_kpis(events: Sequence[Event], orders: Iterable[Order]) -> Kpis:
             busy[period.machine] += period.end - period.start
     return Kpis(
         average_delay=sum(delays) / len(delays),
+        priority_delay=sum(d * o.priority for d, o in zip(delays, orders, strict=True))
+        / sum(o.priority for o in orders),
         worst_delay=max(delays),
         on_time_share=sum(d <= 1e-6 for d in delays) / len(delays),
         makespan=makespan,

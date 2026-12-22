@@ -1,0 +1,5 @@
+name: S4
+title: A rush order arrives at 10:00
+tests: Replanning without a failure.
+rush_orders:
+  - { arrival: 120, priority: 5, lead_time: 240 }

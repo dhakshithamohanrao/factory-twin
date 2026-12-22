@@ -1,0 +1,5 @@
+name: S5
+title: The M3 repair takes twice as long as announced
+tests: Behavior when the estimate is wrong.
+outages:
+  - { machine: M3, start: 120, duration: 480, estimate: 240 }

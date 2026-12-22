@@ -1,0 +1,9 @@
+name: S8
+title: M6 fails, but M7 can assemble too
+tests: A new machine is used without a code change.
+extra_machines:
+  - { id: M7, setup_minutes: 5, capabilities: { assembly: 1.0 } }
+# M7 is added after the first plan was made, so only replanning can use it.
+extra_machines_known_to_first_plan: false
+outages:
+  - { machine: M6, start: 180, duration: 120, estimate: 120 }

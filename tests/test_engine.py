@@ -103,7 +103,7 @@ def test_invariants(reference: FactoryConfig, seed: int, choice: int, resume: bo
             assert before.end <= after.start + 1e-9
 
     # Each step finishes exactly once, and only after the step before it.
-    done = [p for p in periods if p.order and p.completed]
+    done = [p for p in periods if p.order and p.outcome == "done"]
     times = {(p.order, p.step): p for p in done}
     assert len(times) == len(done) == sum(len(o.operations) for o in orders)
     for order in orders:
