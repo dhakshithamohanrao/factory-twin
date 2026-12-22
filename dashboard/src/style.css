@@ -28,7 +28,8 @@ section:not(.machines) { background: var(--surface); border: 1px solid var(--lin
 .machine.down { border-color: var(--late); }
 .machine.down span { color: var(--late-text); font-weight: 600; }
 .machine small { color: var(--muted); }
-.machine button { margin-top: 8px; }
+.card-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.card-actions button { padding: 4px 9px; font-size: 13px; }
 button { font: inherit; font-size: 14px; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 5px 12px; cursor: pointer; }
 button:hover:not(:disabled) { border-color: var(--muted); }
 button:focus-visible { outline: 2px solid var(--fine); outline-offset: 2px; }
@@ -66,3 +67,11 @@ td em { font-weight: 400; color: var(--muted); }
 .actions button + button { margin-left: 6px; }
 p { margin: 0 0 12px; }
 .note { font-size: 13px; color: var(--muted); margin-top: 12px; }
+dialog { width: min(480px, calc(100vw - 32px)); background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 20px; }
+dialog::backdrop { background: rgb(0 0 0 / 0.4); }
+dialog h3 { font-size: 14px; margin: 14px 0 4px; }
+dialog ul { margin: 0; padding-left: 18px; }
+dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; margin: 0; }
+dt { color: var(--muted); }
+dd { margin: 0; }
+a { color: inherit; }

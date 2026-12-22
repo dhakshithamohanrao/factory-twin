@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Gantt } from "./Gantt";
+import { Passport } from "./Passport";
 import { type Bar, type Machine, type Proposal, type View, PLANNERS, clock } from "./types";
 
 async function send(path: string, body: object = {}): Promise<string | null> {
@@ -21,6 +22,7 @@ export function App() {
   const [view, setView] = useState<View | null>(null);
   const [connected, setConnected] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  const [passport, setPassport] = useState<string | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
 
   useEffect(() => {
@@ -79,9 +81,10 @@ export function App() {
       )}
       <section className="machines">
         {view.machines.map((m) => (
-          <MachineCard key={m.id} machine={m} onBreak={() => act(`/api/machines/${m.id}/break`, { estimate: 240 })} />
+          <MachineCard key={m.id} machine={m} onPassport={() => setPassport(m.id)} onBreak={() => act(`/api/machines/${m.id}/break`, { estimate: 240 })} />
         ))}
       </section>
+      {passport && <Passport key={passport} machine={passport} onClose={() => setPassport(null)} />}
       <section>
         <h2>{option ? `Preview: ${PLANNERS[option.planner] ?? option.planner}` : "Schedule"}</h2>
         <Gantt bars={bars} machines={view.machines} late={late} now={view.now} stepNames={["cutting", "milling", "drilling", "assembly"]} />
@@ -101,7 +104,9 @@ export function App() {
   );
 }
 
-function MachineCard({ machine, onBreak }: { machine: Machine; onBreak: () => void }) {
+type CardProps = { machine: Machine; onBreak: () => void; onPassport: () => void };
+
+function MachineCard({ machine, onBreak, onPassport }: CardProps) {
   const down = machine.status === "down";
   const text = {
     idle: "Idle",
@@ -114,9 +119,14 @@ function MachineCard({ machine, onBreak }: { machine: Machine; onBreak: () => vo
       <strong>{machine.id}</strong>
       <small>{Object.keys(machine.capabilities).join(", ")}</small>
       <span>{text}</span>
-      <button disabled={down} onClick={onBreak} aria-label={`Break machine ${machine.id}`}>
-        Break
-      </button>
+      <div className="card-actions">
+        <button disabled={down} onClick={onBreak} aria-label={`Break machine ${machine.id}`}>
+          Break
+        </button>
+        <button onClick={onPassport} aria-label={`Passport of ${machine.id}`}>
+          Passport
+        </button>
+      </div>
     </div>
   );
 }
@@ -131,7 +141,7 @@ type PlansProps = {
 };
 
 function Plans({ proposal, planning, preview, onPreview, onApprove, onReject }: PlansProps) {
-  if (planning) return <p>Comparing plans. This takes about 10 seconds.</p>;
+  if (planning) return <p>Comparing plans. This takes about 20 seconds.</p>;
   if (!proposal) return <p>No plan is needed. Break a machine to see the planners at work.</p>;
   const name = (planner: string | null) => PLANNERS[planner ?? ""] ?? planner;
   const summary = {

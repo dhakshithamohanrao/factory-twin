@@ -13,6 +13,7 @@ COPY pyproject.toml uv.lock README.md LICENSE ./
 RUN uv sync --locked --no-dev --no-install-project
 COPY src ./src
 COPY configs ./configs
+COPY passports ./passports
 RUN uv sync --locked --no-dev
 COPY --from=dashboard /app/dist ./dashboard/dist
 RUN useradd --system twin

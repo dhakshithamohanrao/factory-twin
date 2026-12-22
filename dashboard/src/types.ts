@@ -68,4 +68,5 @@ export const PLANNERS: Record<string, string> = {
   edd: "Earliest due date",
   cpsat: "Optimizer, least total delay",
   "cpsat-worst": "Optimizer, protect the worst order",
+  robust: "Optimizer, safe for long repairs",
 };
