@@ -75,3 +75,11 @@ dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; margin: 0; }
 dt { color: var(--muted); }
 dd { margin: 0; }
 a { color: inherit; }
+.ask { margin-bottom: 16px; }
+.ask label { display: block; margin-bottom: 6px; }
+.ask div { display: flex; flex-wrap: wrap; gap: 8px; }
+.ask input { flex: 1 1 260px; font: inherit; color: var(--ink); background: var(--page); border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; }
+.answer { border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; margin-bottom: 12px; max-width: 75ch; }
+.answer .note { margin: 0 0 8px; }
+.answer ul { margin: 0; padding-left: 18px; }
+.answer > :last-child { margin-bottom: 0; }

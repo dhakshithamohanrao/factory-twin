@@ -12,6 +12,7 @@ from pydantic import Field
 from factory_twin.domain.models import FactoryState, Frozen, Plan
 from factory_twin.planners.problem import (
     Problem,
+    Restrict,
     Sequences,
     Slot,
     build_problem,
@@ -66,20 +67,25 @@ class CpSat:
         weights: Weights | None = None,
         settings: SolverSettings | None = None,
         name: str = "cpsat",
+        restrict: Restrict | None = None,
     ) -> None:
         self.name = name
+        self.restrict = restrict
         self.weights = weights or Weights()
         self.settings = settings or SolverSettings()
 
     def plan(self, state: FactoryState) -> Plan:
-        problem = build_problem(state)
+        problem = build_problem(state, restrict=self.restrict)
         sequences, info = optimize(problem, self.weights, self.settings)
         return make_plan(problem, sequences, self.name, **info)
 
 
 def starting_point(problem: Problem, weights: Weights) -> Sequences:
     """The better of the old plan and a simple rule. The optimizer can only improve on it."""
-    options = [keep_old_sequences(problem), dispatch(problem, RULES["edd"])]
+    options = [dispatch(problem, RULES["edd"])]
+    old = problem.old_machine
+    if all(old.get(t.key, m) in t.minutes for t in problem.tasks.values() for m in t.minutes):
+        options.insert(0, keep_old_sequences(problem))  # still allowed by the wishes
     return min(options, key=lambda s: cost(problem, schedule(problem, s), weights))
 
 
@@ -123,6 +129,9 @@ def optimize(
 
     for intervals in on_machine.values():
         model.add_no_overlap(intervals)
+    for machine in problem.fixed:
+        for first, second in pairwise(problem.old_sequences[machine]):
+            model.add(starts[second] >= ends[first])
 
     late: dict[str, cp_model.IntVar] = {}
     already_late = tardiness(problem, hint)

@@ -13,6 +13,7 @@ orders:
   size_variation: 0.3 # planned times differ between orders by up to 30%
   release_window: 60 # orders become available at random times in the first hour
   slack: 60 # due date = planned finish + slack
+  customers: [Müller, Schmidt, Weber, Brandt] # invented
   priorities: { 1: 0.75, 3: 0.25 } # priority: share of orders
 processing_variation: 0.1
 resume_interrupted: false

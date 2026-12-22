@@ -87,10 +87,11 @@ export function App() {
       {passport && <Passport key={passport} machine={passport} onClose={() => setPassport(null)} />}
       <section>
         <h2>{option ? `Preview: ${PLANNERS[option.planner] ?? option.planner}` : "Schedule"}</h2>
-        <Gantt bars={bars} machines={view.machines} late={late} now={view.now} stepNames={["cutting", "milling", "drilling", "assembly"]} />
+        <Gantt bars={bars} machines={view.machines} late={late} now={view.now} customers={Object.fromEntries(view.orders.map((o) => [o.id, o.customer]))} stepNames={["cutting", "milling", "drilling", "assembly"]} />
       </section>
       <section>
         <h2>Recommendation</h2>
+        {view.assistant && <Ask busy={view.planning} onAsk={(text) => act("/api/ask", { text })} />}
         <Plans
           proposal={proposal}
           planning={view.planning}
@@ -131,6 +132,25 @@ function MachineCard({ machine, onBreak, onPassport }: CardProps) {
   );
 }
 
+function Ask({ busy, onAsk }: { busy: boolean; onAsk: (text: string) => void }) {
+  const [text, setText] = useState("");
+  return (
+    <form
+      className="ask"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (text.trim()) onAsk(text.trim());
+      }}
+    >
+      <label htmlFor="ask">What matters today? Write in English or German.</label>
+      <div>
+        <input id="ask" value={text} maxLength={1000} onChange={(e) => setText(e.target.value)} placeholder="Customer Müller must ship today, and don't touch M6." />
+        <button className="primary" disabled={busy || !text.trim()}>Plan again</button>
+      </div>
+    </form>
+  );
+}
+
 type PlansProps = {
   proposal: Proposal | null;
   planning: boolean;
@@ -154,6 +174,19 @@ function Plans({ proposal, planning, preview, onPreview, onApprove, onReject }: 
   return (
     <>
       <p>{summary}</p>
+      {proposal.request && (
+        <div className="answer">
+          <p className="note">You asked: {proposal.request}</p>
+          {proposal.fallback && <p className="bad">The language model did not answer, so your request is not part of these plans.</p>}
+          <p>{proposal.explanation}</p>
+          {proposal.notes.length > 0 && (
+            <>
+              <p>Not taken into account:</p>
+              <ul>{proposal.notes.map((n) => <li key={n}>{n}</li>)}</ul>
+            </>
+          )}
+        </div>
+      )}
       <div className="scroll">
         <table>
           <thead>

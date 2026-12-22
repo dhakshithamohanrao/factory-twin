@@ -17,7 +17,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: astral-sh/setup-uv@v10.4.2
-      - run: uv sync --locked --group rl
+      - run: uv sync --locked --group rl --extra agent
       - run: uv run ruff format --check .
       - run: uv run ruff check .
       - run: uv run mypy
@@ -27,7 +27,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: astral-sh/setup-uv@v10.4.2
-      - run: uv sync --locked --group rl
+      - run: uv sync --locked --group rl --extra agent
       - run: uv run pytest --cov=factory_twin --cov-report=term
 
   docker:

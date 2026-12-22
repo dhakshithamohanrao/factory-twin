@@ -23,6 +23,8 @@ class OrderMix(Frozen):
     size_variation: float = Field(default=0, ge=0, lt=1)
     release_window: float = Field(default=0, ge=0)
     slack: float = 60
+    customers: tuple[str, ...] = ()
+    """Invented names, given to the orders in turn. They change nothing in the results."""
     priorities: dict[int, float] = Field(default_factory=lambda: {1: 1.0})
 
 
@@ -75,6 +77,7 @@ def draw_orders(mix: OrderMix, seed: int) -> list[Order]:
                 release=release,
                 due=NO_DUE_DATE,
                 priority=int(rng.choice(priorities, p=shares)),
+                customer=mix.customers[i % len(mix.customers)] if mix.customers else None,
                 operations=operations,
             )
         )

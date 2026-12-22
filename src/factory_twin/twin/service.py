@@ -6,10 +6,11 @@ import logging
 import threading
 import time
 import uuid
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any, Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from factory_twin.bench.runner import WORST_FIRST
 from factory_twin.bus import COMMANDS, EVENTS, HEARTBEAT, Bus, Message
@@ -33,7 +34,7 @@ from factory_twin.planners.problem import (
 from factory_twin.planners.robust import RobustCpSat
 from factory_twin.planners.rules import Dispatching, Planner, WaitForRepair
 from factory_twin.planners.validator import validate
-from factory_twin.twin.estimates import FailureHistory
+from factory_twin.twin.estimates import FailureHistory, RepairModel
 from factory_twin.twin.store import Store
 from factory_twin.twin.sync import EventSync
 from factory_twin.twin.whatif import Forecast, simulate_plan
@@ -63,6 +64,22 @@ class Proposal(BaseModel):
     seconds: float
     status: Status = "open"
     chosen: str | None = None
+    request: str = ""
+    """What the planner asked for in words, if anything."""
+    explanation: str = ""
+    notes: list[str] = Field(default_factory=list)
+    """Wishes that could not be used or met."""
+    fallback: bool = False
+    """True if the language model failed, so the request was not taken into account."""
+
+
+SHIFT_START = 8 * 60
+
+
+def clock(minutes: float) -> str:
+    """Factory minutes as a time of day. The shift starts at 08:00."""
+    total = round(SHIFT_START + minutes)
+    return f"{total // 60 % 24:02d}:{total % 60:02d}"
 
 
 def recommend(options: list[Option]) -> str:
@@ -107,6 +124,7 @@ class TwinService:
             CpSat(WORST_FIRST, settings, "cpsat-worst"),
             RobustCpSat(lambda machine: self.history.repair_model(machine), settings=settings),
         ]
+        self.on_decision: Callable[[Proposal], None] | None = None
         self.proposals: list[Proposal] = []
         self.planning = False
         self.version = 0
@@ -265,6 +283,34 @@ class TwinService:
             self._changed()
         return proposal
 
+    def snapshot_for_request(self) -> tuple[str, FactoryState, dict[str, RepairModel]]:
+        """Shows that planning has started, and returns what the agent works on."""
+        with self._lock:
+            state = self.snapshot()
+            if self.planning or self._reasons:
+                raise NotPossible("Another plan is being made. Please wait a moment.")
+            if not self._sync.in_sync or not state.pending():
+                raise NotPossible("There is nothing to plan right now.")
+            self.planning = True
+            self._changed()
+            return self._run, state, {m: self.history.repair_model(m) for m in state.machines}
+
+    def add_proposal(self, proposal: Proposal | None) -> None:
+        """Show the agent's proposal, or end planning without one."""
+        with self._lock:
+            self.planning = False
+            if proposal is not None and proposal.run == self._run:
+                if self._reasons:
+                    proposal.status = "outdated"
+                else:
+                    for old in self.proposals:
+                        if old.status == "open":
+                            self._decide(old, "outdated")
+                self.proposals.append(proposal)
+                content = proposal.model_dump(mode="json")
+                self.store.add_record(self._run, "proposal", proposal.id, content)
+            self._changed()
+
     # From the planner
 
     def approve(self, proposal_id: str, planner: str | None = None) -> Plan:
@@ -314,6 +360,8 @@ class TwinService:
 
     def _decide(self, proposal: Proposal, status: Status) -> None:
         proposal.status = status
+        if self.on_decision:
+            self.on_decision(proposal)
         self.store.add_record(self._run, status, proposal.id, {"chosen": proposal.chosen})
         self._changed()
 
@@ -412,6 +460,7 @@ class TwinService:
                     "id": o.id,
                     "due": o.due,
                     "priority": o.priority,
+                    "customer": o.customer,
                     "late": late.get(o.id, 0.0),
                     "done": all(
                         state.steps[op.key].status is StepStatus.DONE for op in o.operations

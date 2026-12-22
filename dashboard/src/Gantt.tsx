@@ -11,9 +11,10 @@ type Props = {
   late: Set<string>;
   now: number;
   stepNames: string[];
+  customers: Record<string, string | null>;
 };
 
-export function Gantt({ bars, machines, late, now, stepNames }: Props) {
+export function Gantt({ bars, machines, late, now, stepNames, customers }: Props) {
   const [hover, setHover] = useState<{ bar: Bar; x: number; y: number } | null>(null);
   const end = Math.max(480, now, ...bars.map((b) => b.end)) + 10;
   const x = (t: number) => LEFT + (t / end) * (WIDTH - LEFT);
@@ -78,7 +79,7 @@ export function Gantt({ bars, machines, late, now, stepNames }: Props) {
       {hover && (
         <div className="tooltip" style={{ left: hover.x + 12, top: hover.y + 12 }}>
           <strong>
-            {hover.bar.order}, {stepNames[hover.bar.step] ?? `step ${hover.bar.step + 1}`}
+            {hover.bar.order}{customers[hover.bar.order] ? ` for ${customers[hover.bar.order]}` : ""}, {stepNames[hover.bar.step] ?? `step ${hover.bar.step + 1}`}
           </strong>
           <br />
           {hover.bar.machine}, {clock(hover.bar.start)} to {clock(hover.bar.end)}

@@ -16,7 +16,7 @@ export type Machine = {
   expected_up: number | null;
 };
 
-export type Order = { id: string; due: number; priority: number; late: number; done: boolean };
+export type Order = { id: string; due: number; priority: number; customer: string | null; late: number; done: boolean };
 
 export type Option = {
   planner: string;
@@ -41,6 +41,10 @@ export type Proposal = {
   seconds: number;
   status: "open" | "approved" | "rejected" | "outdated";
   chosen: string | null;
+  request: string;
+  explanation: string;
+  notes: string[];
+  fallback: boolean;
 };
 
 export type View = {
@@ -49,6 +53,7 @@ export type View = {
   now: number;
   in_sync: boolean;
   planning: boolean;
+  assistant: boolean;
   machines: Machine[];
   orders: Order[];
   bars: Bar[];

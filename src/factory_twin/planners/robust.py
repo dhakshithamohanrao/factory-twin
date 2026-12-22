@@ -15,7 +15,14 @@ from ortools.sat.python import cp_model
 
 from factory_twin.domain.models import FactoryState, MachineStatus, Plan
 from factory_twin.planners.cpsat import SCALE, SolverSettings, Weights, optimize, starting_point
-from factory_twin.planners.problem import Problem, Sequences, build_problem, make_plan, schedule
+from factory_twin.planners.problem import (
+    Problem,
+    Restrict,
+    Sequences,
+    build_problem,
+    make_plan,
+    schedule,
+)
 from factory_twin.planners.problem import tardiness as lateness
 from factory_twin.twin.estimates import RepairModel
 
@@ -83,7 +90,9 @@ class RobustCpSat:
         first: SolverSettings | None = None,
         settings: SolverSettings | None = None,
         name: str = "robust",
+        restrict: Restrict | None = None,
     ) -> None:
+        self.restrict = restrict
         self.name = name
         self.models = models or (lambda _: RepairModel())
         self.scenarios = scenarios
@@ -94,12 +103,12 @@ class RobustCpSat:
 
     def plan(self, state: FactoryState) -> Plan:
         begin = time.perf_counter()
-        nominal = build_problem(state)
+        nominal = build_problem(state, restrict=self.restrict)
         basic, info = optimize(nominal, self.weights, self.first)
         cases = repair_scenarios(state, self.models, self.scenarios)
         if len(cases) == 1:  # no machine is down, so there is nothing to protect against
             return make_plan(nominal, basic, self.name, **info)
-        problems = [build_problem(state, up_at=case) for case in cases]
+        problems = [build_problem(state, up_at=case, restrict=self.restrict) for case in cases]
         if any(p.tasks.keys() != nominal.tasks.keys() for p in problems):
             raise RuntimeError("the frozen steps must not depend on the repair time")
 
@@ -190,6 +199,9 @@ def _solve(
             if tasks[a_key].order == tasks[b_key].order:
                 continue  # follows from the sequence inside the order
             model.add(starts[b_key] >= ends[a_key]).only_enforce_if(literal)
+        for machine in problem.fixed:
+            for first_key, second_key in pairwise(problem.old_sequences[machine]):
+                model.add(starts[second_key] >= ends[first_key])
         makespan = model.new_int_var(0, horizon, "")
         late = []
         for order, items in problem.tasks_by_order().items():

@@ -13,3 +13,4 @@ dist/
 node_modules/
 dashboard/dist/
 uv.toml
+.models/

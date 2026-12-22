@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import math
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -52,6 +52,8 @@ class Problem:
     """Finish time of orders with no open task left."""
     old_sequences: Sequences
     frozen: dict[str, Slot] = field(default_factory=dict)
+    fixed: frozenset[str] = frozenset()
+    """Machines that must work through their old sequence, with nothing added."""
 
     @property
     def old_machine(self) -> dict[str, str]:
@@ -62,6 +64,10 @@ class Problem:
         for task in self.tasks.values():
             result.setdefault(task.order, []).append(task)
         return result
+
+
+Restrict = Callable[[Problem], Problem]
+"""Adds the wishes of the person who plans, such as a machine that must be left alone."""
 
 
 def ceil(value: float) -> int:
@@ -84,6 +90,7 @@ def build_problem(
     freeze: int = FREEZE_MINUTES,
     up_at: Mapping[str, float] | None = None,
     factors: Mapping[str, float] | None = None,
+    restrict: Restrict | None = None,
 ) -> Problem:
     """Read the state. `up_at` and `factors` replace estimates, for planners that know more."""
     up_at, factors = up_at or {}, factors or {}
@@ -134,7 +141,7 @@ def build_problem(
     problem = Problem(now, dict(state.orders), tasks, machine_free, order_ready, finished, old)
     down = {m for m, s in state.machines.items() if s.status is MachineStatus.DOWN}
     _freeze_next_steps(problem, freeze, down)
-    return problem
+    return restrict(problem) if restrict else problem
 
 
 def _freeze_next_steps(problem: Problem, freeze: int, down: set[str]) -> None:

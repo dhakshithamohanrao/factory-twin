@@ -6,7 +6,14 @@ from collections.abc import Callable
 from typing import Protocol
 
 from factory_twin.domain.models import FactoryState, Plan
-from factory_twin.planners.problem import Problem, Sequences, Task, build_problem, make_plan
+from factory_twin.planners.problem import (
+    Problem,
+    Restrict,
+    Sequences,
+    Task,
+    build_problem,
+    make_plan,
+)
 
 
 class Planner(Protocol):
@@ -70,12 +77,13 @@ class Dispatching:
     slack: least time left until the due date after subtracting the work left.
     """
 
-    def __init__(self, rule: str) -> None:
+    def __init__(self, rule: str, restrict: Restrict | None = None) -> None:
         self.name = rule
         self._rule = RULES[rule]
+        self._restrict = restrict
 
     def plan(self, state: FactoryState) -> Plan:
-        problem = build_problem(state)
+        problem = build_problem(state, restrict=self._restrict)
         return make_plan(problem, dispatch(problem, self._rule), self.name)
 
 
@@ -83,11 +91,13 @@ def dispatch(problem: Problem, rule: Rule) -> Sequences:
     sequences: Sequences = {m: [] for m in problem.machine_free}
     machine_free, ready = dict(problem.machine_free), dict(problem.order_ready)
     waiting = problem.tasks_by_order()
+    queue = {m: list(problem.old_sequences[m]) for m in problem.fixed}
     while waiting:
         options = [
             (max(machine_free[m], ready[order]), tasks[0], m)
             for order, tasks in waiting.items()
             for m in tasks[0].minutes
+            if m not in queue or queue[m][:1] == [tasks[0].key]
         ]
         start = min(option[0] for option in options)
         _, task, machine = min(
@@ -95,6 +105,8 @@ def dispatch(problem: Problem, rule: Rule) -> Sequences:
             key=lambda o: (*rule(problem, o[1], ready[o[1].order]), o[1].key, o[1].minutes[o[2]]),
         )
         sequences[machine].append(task.key)
+        if machine in queue:
+            queue[machine].pop(0)
         machine_free[machine] = ready[task.order] = start + task.minutes[machine]
         waiting[task.order].pop(0)
         if not waiting[task.order]:
