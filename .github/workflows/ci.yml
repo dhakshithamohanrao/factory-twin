@@ -29,3 +29,14 @@ jobs:
       - uses: astral-sh/setup-uv@v10.4.2
       - run: uv sync --locked
       - run: uv run pytest --cov=factory_twin --cov-report=term
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - run: docker compose up --build --detach --wait --wait-timeout 300
+      - name: Break M3, get a plan and approve it
+        run: python3 tests/smoke_compose.py
+      - if: failure()
+        run: docker compose logs --tail 80

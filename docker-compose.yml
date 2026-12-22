@@ -1,0 +1,43 @@
+# The factory and the twin are separate services. They share only the message broker.
+services:
+  broker:
+    image: eclipse-mosquitto:2
+    command: mosquitto -c /mosquitto-no-auth.conf
+    healthcheck:
+      test: ["CMD-SHELL", "mosquitto_pub -t health -m ok"]
+      interval: 3s
+      retries: 20
+
+  database:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: twin
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-only}
+      POSTGRES_DB: twin
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U twin"]
+      interval: 3s
+      retries: 20
+
+  twin:
+    build: .
+    command: twin --host 0.0.0.0
+    environment:
+      MQTT_HOST: broker
+      DATABASE_URL: postgresql+psycopg://twin:${POSTGRES_PASSWORD:-local-only}@database/twin
+    ports: ["127.0.0.1:8000:8000"] # only reachable from this computer
+    depends_on:
+      broker: { condition: service_healthy }
+      database: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/api/health')"]
+      interval: 3s
+      retries: 20
+
+  factory:
+    build: .
+    command: emulator --speed 2
+    environment:
+      MQTT_HOST: broker
+    depends_on:
+      twin: { condition: service_healthy }
