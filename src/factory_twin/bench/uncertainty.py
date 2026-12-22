@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import json
 from collections.abc import Sequence
-from concurrent.futures import ThreadPoolExecutor
+from functools import partial
 from pathlib import Path
 from typing import Any
 
@@ -17,6 +17,7 @@ from matplotlib.figure import Figure
 from matplotlib.layout_engine import ConstrainedLayoutEngine
 
 from factory_twin.bench.report import bootstrap_median
+from factory_twin.bench.resume import run_jobs
 from factory_twin.bench.runner import build_case, run_case
 from factory_twin.bench.scenario import load_scenario
 from factory_twin.domain.models import FactoryState, Plan
@@ -72,9 +73,16 @@ def study_seed(seed: int, configs: Path, draws: int) -> dict[str, Any]:
     return row
 
 
-def run_study(seeds: Sequence[int], configs: Path, out: Path, draws: int, parallel: int) -> str:
-    with ThreadPoolExecutor(parallel) as pool:
-        rows = list(pool.map(lambda s: study_seed(s, configs, draws), seeds))
+def run_study(
+    seeds: Sequence[int],
+    configs: Path,
+    out: Path,
+    draws: int,
+    parallel: int,
+    resume: Path | None = None,
+) -> str:
+    jobs = [(str(s), partial(study_seed, s, configs, draws)) for s in seeds]
+    rows = run_jobs(jobs, parallel, resume)
     summary: dict[str, Any] = {"order_sets": len(rows), "repair_times": draws}
     for measure in ("average", "worst_tenth"):
         basic = [r["cpsat"][measure] for r in rows]

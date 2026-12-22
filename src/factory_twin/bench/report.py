@@ -6,13 +6,14 @@ import csv
 import json
 import platform
 from collections.abc import Iterable, Sequence
-from concurrent.futures import ThreadPoolExecutor
+from functools import partial
 from importlib.metadata import version
 from pathlib import Path
 from typing import Any
 
 import numpy as np
 
+from factory_twin.bench.resume import run_jobs
 from factory_twin.bench.runner import PLANNERS, build_case, make_planner, run_case
 from factory_twin.bench.scenario import load_scenario
 
@@ -59,16 +60,17 @@ def run_seed(scenario_name: str, seed: int, planners: Sequence[str], configs: Pa
     return rows
 
 
-def run_benchmark(jobs: Iterable[tuple[str, int]], configs: Path, parallel: int) -> list[Row]:
-    jobs = list(jobs)
-    rows: list[Row] = []
+def run_benchmark(
+    jobs: Iterable[tuple[str, int]], configs: Path, parallel: int, resume: Path | None = None
+) -> list[Row]:
+    def job(scenario: str, seed: int) -> list[Row]:
+        rows = run_seed(scenario, seed, PLANNERS, configs)
+        print(f"{scenario} seed {seed} done", flush=True)
+        return rows
+
     # Threads are enough, because the solver works outside Python's lock.
-    with ThreadPoolExecutor(parallel) as pool:
-        futures = [pool.submit(run_seed, s, seed, PLANNERS, configs) for s, seed in jobs]
-        for i, future in enumerate(futures, 1):
-            rows += future.result()
-            print(f"{i}/{len(jobs)} {jobs[i - 1][0]} seed {jobs[i - 1][1]}", flush=True)
-    return rows
+    named = [(f"{s}-{seed}", partial(job, s, seed)) for s, seed in jobs]
+    return [row for rows in run_jobs(named, parallel, resume) for row in rows]
 
 
 def bootstrap_median(values: Sequence[float], repeats: int = 10_000) -> tuple[float, float]:

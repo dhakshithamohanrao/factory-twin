@@ -73,7 +73,7 @@ def bench(args: argparse.Namespace) -> None:
     titles = {s: load_scenario(s, args.configs)[0].title for s in args.scenarios}
     counts = {s: args.main_sets if s == "S1" else args.sets for s in args.scenarios}
     jobs = [(s, seed) for s, n in counts.items() for seed in seeds[:n]]
-    rows = run_benchmark(jobs, args.configs, args.parallel)
+    rows = run_benchmark(jobs, args.configs, args.parallel, args.resume)
     summary = write_results(rows, args.out, titles)
     print(overview(summary, titles))
     if args.readme:
@@ -85,7 +85,7 @@ def uncertainty(args: argparse.Namespace) -> None:
     from factory_twin.bench.uncertainty import run_study
 
     seeds = DEV_SEEDS[args.skip : args.skip + args.sets]
-    print(run_study(seeds, args.configs, args.out, args.draws, args.parallel))
+    print(run_study(seeds, args.configs, args.out, args.draws, args.parallel, args.resume))
 
 
 def demo(args: argparse.Namespace) -> None:
@@ -190,6 +190,7 @@ def main() -> None:
     ben.add_argument("--configs", type=Path, default=Path("configs"))
     ben.add_argument("--out", type=Path, default=Path("experiments/results/dev"))
     ben.add_argument("--readme", type=Path, help="also update the tables in this file")
+    ben.add_argument("--resume", type=Path, help="keep finished shifts here and continue")
     ben.set_defaults(run=bench)
 
     unc = commands.add_parser("uncertainty", help="compare basic and robust planning")
@@ -199,6 +200,7 @@ def main() -> None:
     unc.add_argument("--parallel", type=int, default=2)
     unc.add_argument("--configs", type=Path, default=Path("configs"))
     unc.add_argument("--out", type=Path, default=Path("experiments/results/dev"))
+    unc.add_argument("--resume", type=Path, help="keep finished order sets here and continue")
     unc.set_defaults(run=uncertainty)
 
     dem = commands.add_parser("demo", help="show one scenario with and without replanning")
