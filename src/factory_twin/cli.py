@@ -3,7 +3,11 @@
 from __future__ import annotations
 
 import argparse
+import os
+import threading
+import time
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from factory_twin.config import draw_orders, load_factory
 from factory_twin.planners.rules import RULES, Dispatching
@@ -12,6 +16,10 @@ from factory_twin.sim.kpis import calculate_kpis
 from factory_twin.sim.log import write_log
 from factory_twin.sim.randomness import draw_outages
 from factory_twin.twin.state import StateTracker
+
+if TYPE_CHECKING:
+    from factory_twin.bus import Bus
+    from factory_twin.emulator.service import Emulator
 
 
 def simulate(args: argparse.Namespace) -> None:
@@ -97,6 +105,55 @@ def demo(args: argparse.Namespace) -> None:
     print(f"Charts are in {args.out}")
 
 
+def _serve(args: argparse.Namespace, bus: Bus) -> None:
+    """Run the twin and its web page until Ctrl+C."""
+    import uvicorn
+
+    from factory_twin.api.app import create_app
+    from factory_twin.twin.service import TwinService
+    from factory_twin.twin.store import Store
+
+    twin = TwinService(bus, Store(args.database))
+    threading.Thread(target=twin.run, daemon=True).start()
+    app = create_app(twin, args.dashboard)
+    print(f"Open http://localhost:{args.port}", flush=True)
+    uvicorn.run(app, host=args.host, port=args.port, log_level="warning")
+    twin.stop()
+
+
+def _emulator(args: argparse.Namespace, bus: Bus) -> Emulator:
+    from factory_twin.emulator.service import Emulator
+
+    return Emulator(load_factory(args.factory), bus, seed=args.seed, speed=args.speed)
+
+
+def twin_service(args: argparse.Namespace) -> None:
+    from factory_twin.bus import MqttBus
+
+    _serve(args, MqttBus(args.broker, args.broker_port, "twin"))
+
+
+def emulator_service(args: argparse.Namespace) -> None:
+    from factory_twin.bus import MqttBus
+
+    print("The factory is running", flush=True)
+    _emulator(args, MqttBus(args.broker, args.broker_port, "factory")).run()
+
+
+def live(args: argparse.Namespace) -> None:
+    """Both services in one process, for a computer without Docker."""
+    from factory_twin.bus import MemoryBus
+
+    bus = MemoryBus()
+
+    def factory() -> None:
+        time.sleep(2)  # the twin has to listen first
+        _emulator(args, bus).run()
+
+    threading.Thread(target=factory, daemon=True).start()
+    _serve(args, bus)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(prog="factory-twin", description=__doc__)
     commands = parser.add_subparsers(required=True)
@@ -128,6 +185,29 @@ def main() -> None:
     dem.add_argument("--configs", type=Path, default=Path("configs"))
     dem.add_argument("--out", type=Path, default=Path("runs/demo"))
     dem.set_defaults(run=demo)
+
+    broker = argparse.ArgumentParser(add_help=False)
+    broker.add_argument("--broker", default=os.environ.get("MQTT_HOST", "localhost"))
+    broker.add_argument("--broker-port", type=int, default=1883)
+    web = argparse.ArgumentParser(add_help=False)
+    web.add_argument("--host", default="127.0.0.1")
+    web.add_argument("--port", type=int, default=8000)
+    web.add_argument("--database", default=os.environ.get("DATABASE_URL", "sqlite://"))
+    web.add_argument("--dashboard", type=Path, default=Path("dashboard/dist"))
+    plant = argparse.ArgumentParser(add_help=False)
+    plant.add_argument("--factory", type=Path, default=Path("configs/reference.yaml"))
+    plant.add_argument("--seed", type=int, default=1000)
+    plant.add_argument("--speed", type=float, default=2.0, help="factory minutes per second")
+
+    commands.add_parser(
+        "live", parents=[web, plant], help="factory, twin and dashboard in one process"
+    ).set_defaults(run=live)
+    commands.add_parser(
+        "emulator", parents=[broker, plant], help="only the factory, connected over MQTT"
+    ).set_defaults(run=emulator_service)
+    commands.add_parser(
+        "twin", parents=[broker, web], help="only the twin and dashboard, connected over MQTT"
+    ).set_defaults(run=twin_service)
 
     args = parser.parse_args()
     args.run(args)
