@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.4.0
+
+- Machine passports as Asset Administration Shells replace the machine list. They pass the official compliance check.
+- Robust optimizer that plans for seven repair times at once, and a study of when it pays off.
+- Passport view and the robust plan in the dashboard.
+- "Least slack first" as a fourth simple rule.
+- Benchmark shifts are now exactly repeatable. Before, the due dates changed slightly from run to run, so the numbers differ from v0.3.0.
+- The benchmark can continue after an interruption.
+
 ## v0.3.0
 
 - Factory and twin as separate services, connected over MQTT.

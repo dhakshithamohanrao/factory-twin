@@ -4,16 +4,16 @@ Written by `factory-twin bench`. Do not edit.
 
 ## Median average delay per order (min)
 
-| Scenario | Wait for repair | First in, first out | Shortest time first | Earliest due date | CP-SAT, least total delay | CP-SAT, protect the worst order | Oracle (knows the future) |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| S1: M3 fails for four hours | 161 | 56 | 71 | 74 | 39 | 40 | 37 |
-| S2: M6 fails for two hours | 50 | 53 | 59 | 50 | 47 | 50 | 46 |
-| S3: M3 and M5 fail together | 182 | 92 | 86 | 96 | 68 | 73 | 68 |
-| S4: A rush order arrives at 10:00 | 14 | 28 | 14 | 0 | 0 | 0 | 0 |
-| S5: The M3 repair takes twice as long as announced | 361 | 84 | 123 | 149 | 71 | 70 | 73 |
-| S6: 50 orders on 15 machines, M3 fails | 159 | 11 | 57 | 3 | 1 | 1 | 1 |
-| S7: The M3 repair takes two to seven hours | 225 | 77 | 89 | 102 | 56 | 58 | 47 |
-| S8: M6 fails, but M7 can assemble too | 48 | 5 | 3 | 0 | 0 | 0 | 0 |
+| Scenario | Wait for repair | First in, first out | Shortest time first | Earliest due date | Least slack first | CP-SAT, least total delay | CP-SAT, protect the worst order | Robust CP-SAT | Oracle (knows the future) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| S1: M3 fails for four hours | 164 | 53 | 78 | 70 | 53 | 39 | 43 | 39 | 37 |
+| S2: M6 fails for two hours | 40 | 46 | 51 | 40 | 40 | 39 | 40 | 39 | 38 |
+| S3: M3 and M5 fail together | 180 | 92 | 89 | 96 | 88 | 72 | 72 | 73 | 69 |
+| S4: A rush order arrives at 10:00 | 15 | 20 | 20 | 0 | 0 | 0 | 0 | 0 | 0 |
+| S5: The M3 repair takes twice as long as announced | 366 | 86 | 139 | 144 | 105 | 80 | 88 | 76 | 73 |
+| S6: 50 orders on 15 machines, M3 fails | 162 | 56 | 60 | 4 | 1 | 2 | 1 | 5 | 1 |
+| S7: The M3 repair takes two to seven hours | 225 | 66 | 93 | 99 | 76 | 56 | 64 | 54 | 53 |
+| S8: M6 fails, but M7 can assemble too | 40 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 |
 
 ## S1: M3 fails for four hours
 
@@ -21,13 +21,15 @@ Medians over 20 order sets.
 
 | Planner | Average delay (min) | Worst order (min) | Change in worst order, 95% CI | On time | Moved steps | Slowest replan (s) |
 |---|---:|---:|---:|---:|---:|---:|
-| Wait for repair | 161 | 208 |  | 17% | 0 | 0.0 |
-| First in, first out | 56 | 205 | +11 (-36 to +31) | 42% | 12 | 0.0 |
-| Shortest time first | 71 | 287 | +73 (+35 to +107) | 42% | 12 | 0.0 |
-| Earliest due date | 74 | 132 | -73 (-85 to -64) | 25% | 12 | 0.0 |
-| CP-SAT, least total delay | 39 | 129 | -81 (-94 to -37) | 33% | 7 | 4.3 |
-| CP-SAT, protect the worst order | 40 | 75 | -130 (-138 to -119) | 25% | 5 | 0.4 |
-| Oracle (knows the future) | 37 | 131 | -69 (-95 to -50) | 33% | 6 | 4.3 |
+| Wait for repair | 164 | 208 |  | 17% | 0 | 0.0 |
+| First in, first out | 53 | 191 | -20 (-41 to -11) | 38% | 12 | 0.0 |
+| Shortest time first | 78 | 290 | +80 (+65 to +97) | 50% | 12 | 0.0 |
+| Earliest due date | 70 | 128 | -71 (-84 to -59) | 25% | 10 | 0.0 |
+| Least slack first | 53 | 108 | -98 (-113 to -90) | 25% | 12 | 0.0 |
+| CP-SAT, least total delay | 39 | 142 | -69 (-96 to +1) | 33% | 7 | 4.3 |
+| CP-SAT, protect the worst order | 43 | 73 | -134 (-140 to -129) | 25% | 8 | 4.0 |
+| Robust CP-SAT | 39 | 197 | -5 (-56 to +21) | 33% | 8 | 11.4 |
+| Oracle (knows the future) | 37 | 170 | -26 (-79 to -2) | 33% | 6 | 4.3 |
 
 ## S2: M6 fails for two hours
 
@@ -35,13 +37,15 @@ Medians over 10 order sets.
 
 | Planner | Average delay (min) | Worst order (min) | Change in worst order, 95% CI | On time | Moved steps | Slowest replan (s) |
 |---|---:|---:|---:|---:|---:|---:|
-| Wait for repair | 50 | 76 |  | 8% | 0 | 0.0 |
-| First in, first out | 53 | 124 | +55 (+39 to +71) | 25% | 8 | 0.0 |
-| Shortest time first | 59 | 223 | +146 (+113 to +178) | 42% | 7 | 0.0 |
-| Earliest due date | 50 | 76 | +0 (+0 to +0) | 8% | 5 | 0.0 |
-| CP-SAT, least total delay | 47 | 172 | +107 (+60 to +122) | 8% | 0 | 2.0 |
-| CP-SAT, protect the worst order | 50 | 78 | +0 (+0 to +0) | 8% | 0 | 0.0 |
-| Oracle (knows the future) | 46 | 162 | +74 (+52 to +110) | 17% | 0 | 2.2 |
+| Wait for repair | 40 | 69 |  | 17% | 0 | 0.0 |
+| First in, first out | 46 | 107 | +31 (+4 to +58) | 25% | 6 | 0.0 |
+| Shortest time first | 51 | 214 | +145 (+81 to +198) | 42% | 6 | 0.0 |
+| Earliest due date | 40 | 69 | +0 (+0 to +0) | 17% | 6 | 0.0 |
+| Least slack first | 40 | 69 | +0 (+0 to +0) | 17% | 6 | 0.0 |
+| CP-SAT, least total delay | 39 | 118 | +46 (+22 to +105) | 21% | 0 | 0.3 |
+| CP-SAT, protect the worst order | 40 | 69 | +0 (+0 to +0) | 21% | 0 | 0.1 |
+| Robust CP-SAT | 39 | 118 | +46 (+22 to +62) | 25% | 0 | 8.3 |
+| Oracle (knows the future) | 38 | 107 | +41 (+22 to +103) | 29% | 0 | 1.4 |
 
 ## S3: M3 and M5 fail together
 
@@ -49,13 +53,15 @@ Medians over 10 order sets.
 
 | Planner | Average delay (min) | Worst order (min) | Change in worst order, 95% CI | On time | Moved steps | Slowest replan (s) |
 |---|---:|---:|---:|---:|---:|---:|
-| Wait for repair | 182 | 214 |  | 0% | 0 | 0.0 |
-| First in, first out | 92 | 250 | +34 (+3 to +81) | 21% | 13 | 0.0 |
-| Shortest time first | 86 | 325 | +115 (+60 to +191) | 29% | 14 | 0.0 |
-| Earliest due date | 96 | 152 | -53 (-72 to -42) | 8% | 12 | 0.0 |
-| CP-SAT, least total delay | 68 | 203 | -9 (-34 to +28) | 17% | 8 | 4.4 |
-| CP-SAT, protect the worst order | 73 | 101 | -111 (-118 to -107) | 8% | 5 | 4.3 |
-| Oracle (knows the future) | 68 | 169 | -44 (-54 to -25) | 17% | 8 | 4.4 |
+| Wait for repair | 180 | 210 |  | 0% | 0 | 0.0 |
+| First in, first out | 92 | 261 | +69 (+30 to +106) | 17% | 12 | 0.0 |
+| Shortest time first | 89 | 346 | +133 (+102 to +161) | 29% | 14 | 0.0 |
+| Earliest due date | 96 | 153 | -48 (-72 to -36) | 8% | 15 | 0.0 |
+| Least slack first | 88 | 131 | -76 (-92 to -46) | 4% | 15 | 0.0 |
+| CP-SAT, least total delay | 72 | 236 | +24 (-12 to +46) | 17% | 8 | 4.4 |
+| CP-SAT, protect the worst order | 72 | 106 | -104 (-119 to -93) | 8% | 8 | 4.2 |
+| Robust CP-SAT | 73 | 235 | +17 (-12 to +59) | 17% | 9 | 11.5 |
+| Oracle (knows the future) | 69 | 202 | +11 (-36 to +29) | 17% | 9 | 4.3 |
 
 ## S4: A rush order arrives at 10:00
 
@@ -63,13 +69,15 @@ Medians over 10 order sets.
 
 | Planner | Average delay (min) | Worst order (min) | Change in worst order, 95% CI | On time | Moved steps | Slowest replan (s) |
 |---|---:|---:|---:|---:|---:|---:|
-| Wait for repair | 14 | 184 |  | 92% | 0 | 0.0 |
-| First in, first out | 28 | 204 | +16 (-15 to +38) | 65% | 12 | 0.0 |
-| Shortest time first | 14 | 121 | -39 (-113 to -6) | 81% | 8 | 0.0 |
-| Earliest due date | 0 | 2 | -179 (-199 to -169) | 92% | 10 | 0.0 |
-| CP-SAT, least total delay | 0 | 0 | -182 (-194 to -169) | 96% | 0 | 0.1 |
-| CP-SAT, protect the worst order | 0 | 0 | -182 (-194 to -171) | 100% | 0 | 0.1 |
-| Oracle (knows the future) | 0 | 0 | -184 (-199 to -172) | 100% | 0 | 0.1 |
+| Wait for repair | 15 | 194 |  | 92% | 0 | 0.0 |
+| First in, first out | 20 | 201 | +13 (-25 to +32) | 73% | 10 | 0.0 |
+| Shortest time first | 20 | 144 | -51 (-100 to -14) | 77% | 9 | 0.0 |
+| Earliest due date | 0 | 0 | -194 (-201 to -181) | 100% | 10 | 0.0 |
+| Least slack first | 0 | 2 | -189 (-198 to -162) | 96% | 9 | 0.0 |
+| CP-SAT, least total delay | 0 | 0 | -191 (-205 to -178) | 100% | 0 | 0.1 |
+| CP-SAT, protect the worst order | 0 | 0 | -191 (-205 to -179) | 100% | 0 | 0.1 |
+| Robust CP-SAT | 0 | 0 | -191 (-205 to -181) | 100% | 0 | 0.1 |
+| Oracle (knows the future) | 0 | 0 | -194 (-205 to -181) | 100% | 0 | 0.1 |
 
 ## S5: The M3 repair takes twice as long as announced
 
@@ -77,13 +85,15 @@ Medians over 10 order sets.
 
 | Planner | Average delay (min) | Worst order (min) | Change in worst order, 95% CI | On time | Moved steps | Slowest replan (s) |
 |---|---:|---:|---:|---:|---:|---:|
-| Wait for repair | 361 | 454 |  | 17% | 0 | 0.0 |
-| First in, first out | 84 | 291 | -158 (-193 to -137) | 33% | 12 | 0.0 |
-| Shortest time first | 123 | 498 | +37 (-62 to +95) | 33% | 14 | 0.0 |
-| Earliest due date | 149 | 327 | -132 (-145 to -113) | 25% | 16 | 0.0 |
-| CP-SAT, least total delay | 71 | 286 | -167 (-193 to -154) | 33% | 10 | 4.2 |
-| CP-SAT, protect the worst order | 70 | 270 | -193 (-248 to -165) | 29% | 10 | 0.2 |
-| Oracle (knows the future) | 73 | 296 | -167 (-187 to -117) | 25% | 8 | 4.8 |
+| Wait for repair | 366 | 450 |  | 17% | 0 | 0.0 |
+| First in, first out | 86 | 269 | -185 (-225 to -152) | 33% | 12 | 0.0 |
+| Shortest time first | 139 | 488 | +32 (-10 to +52) | 46% | 14 | 0.0 |
+| Earliest due date | 144 | 290 | -158 (-173 to -144) | 25% | 16 | 0.0 |
+| Least slack first | 105 | 266 | -187 (-226 to -166) | 25% | 14 | 0.0 |
+| CP-SAT, least total delay | 80 | 264 | -192 (-208 to -103) | 25% | 9 | 4.3 |
+| CP-SAT, protect the worst order | 88 | 212 | -236 (-243 to -206) | 25% | 11 | 2.7 |
+| Robust CP-SAT | 76 | 344 | -115 (-157 to -70) | 29% | 10 | 11.5 |
+| Oracle (knows the future) | 73 | 345 | -95 (-196 to -65) | 33% | 9 | 5.0 |
 
 ## S6: 50 orders on 15 machines, M3 fails
 
@@ -91,13 +101,15 @@ Medians over 10 order sets.
 
 | Planner | Average delay (min) | Worst order (min) | Change in worst order, 95% CI | On time | Moved steps | Slowest replan (s) |
 |---|---:|---:|---:|---:|---:|---:|
-| Wait for repair | 159 | 211 |  | 16% | 0 | 0.0 |
-| First in, first out | 11 | 93 | -127 (-143 to +111) | 59% | 118 | 0.0 |
-| Shortest time first | 57 | 406 | +179 (+127 to +216) | 64% | 127 | 0.0 |
-| Earliest due date | 3 | 34 | -181 (-204 to -150) | 73% | 126 | 0.0 |
-| CP-SAT, least total delay | 1 | 19 | -196 (-211 to -181) | 80% | 74 | 4.1 |
-| CP-SAT, protect the worst order | 1 | 13 | -206 (-216 to -186) | 78% | 32 | 4.1 |
-| Oracle (knows the future) | 1 | 23 | -194 (-215 to -177) | 91% | 80 | 4.1 |
+| Wait for repair | 162 | 215 |  | 16% | 0 | 0.0 |
+| First in, first out | 56 | 363 | +137 (+120 to +173) | 64% | 128 | 0.0 |
+| Shortest time first | 60 | 427 | +199 (+173 to +237) | 65% | 123 | 0.1 |
+| Earliest due date | 4 | 32 | -181 (-201 to -168) | 66% | 124 | 0.0 |
+| Least slack first | 1 | 14 | -198 (-223 to -178) | 89% | 123 | 0.0 |
+| CP-SAT, least total delay | 2 | 19 | -192 (-217 to -175) | 72% | 74 | 4.2 |
+| CP-SAT, protect the worst order | 1 | 10 | -203 (-224 to -187) | 79% | 55 | 4.2 |
+| Robust CP-SAT | 5 | 38 | -179 (-197 to -164) | 67% | 126 | 22.6 |
+| Oracle (knows the future) | 1 | 18 | -190 (-215 to -180) | 90% | 82 | 4.2 |
 
 ## S7: The M3 repair takes two to seven hours
 
@@ -105,13 +117,15 @@ Medians over 10 order sets.
 
 | Planner | Average delay (min) | Worst order (min) | Change in worst order, 95% CI | On time | Moved steps | Slowest replan (s) |
 |---|---:|---:|---:|---:|---:|---:|
-| Wait for repair | 225 | 281 |  | 17% | 0 | 0.0 |
-| First in, first out | 77 | 243 | -28 (-71 to -0) | 33% | 12 | 0.0 |
-| Shortest time first | 89 | 326 | +70 (-1 to +155) | 46% | 14 | 0.0 |
-| Earliest due date | 102 | 202 | -80 (-103 to -61) | 25% | 13 | 0.0 |
-| CP-SAT, least total delay | 56 | 178 | -94 (-128 to -31) | 29% | 8 | 4.3 |
-| CP-SAT, protect the worst order | 58 | 159 | -118 (-147 to -103) | 29% | 10 | 0.8 |
-| Oracle (knows the future) | 47 | 198 | -81 (-116 to -54) | 25% | 7 | 4.5 |
+| Wait for repair | 225 | 286 |  | 17% | 0 | 0.0 |
+| First in, first out | 66 | 217 | -67 (-89 to -9) | 42% | 12 | 0.0 |
+| Shortest time first | 93 | 358 | +94 (+74 to +123) | 50% | 11 | 0.0 |
+| Earliest due date | 99 | 186 | -87 (-98 to -52) | 25% | 14 | 0.0 |
+| Least slack first | 76 | 161 | -103 (-128 to -83) | 25% | 12 | 0.0 |
+| CP-SAT, least total delay | 56 | 205 | -59 (-107 to -22) | 29% | 8 | 4.6 |
+| CP-SAT, protect the worst order | 64 | 137 | -139 (-158 to -78) | 25% | 8 | 2.3 |
+| Robust CP-SAT | 54 | 204 | -50 (-105 to -13) | 25% | 9 | 11.4 |
+| Oracle (knows the future) | 53 | 224 | -36 (-98 to -20) | 38% | 8 | 5.0 |
 
 ## S8: M6 fails, but M7 can assemble too
 
@@ -119,10 +133,12 @@ Medians over 10 order sets.
 
 | Planner | Average delay (min) | Worst order (min) | Change in worst order, 95% CI | On time | Moved steps | Slowest replan (s) |
 |---|---:|---:|---:|---:|---:|---:|
-| Wait for repair | 48 | 76 |  | 8% | 0 | 0.0 |
-| First in, first out | 5 | 47 | -26 (-55 to -17) | 83% | 14 | 0.0 |
-| Shortest time first | 3 | 32 | -36 (-64 to -6) | 92% | 16 | 0.0 |
-| Earliest due date | 0 | 0 | -76 (-80 to -67) | 100% | 13 | 0.0 |
-| CP-SAT, least total delay | 0 | 0 | -74 (-82 to -66) | 100% | 3 | 0.1 |
-| CP-SAT, protect the worst order | 0 | 0 | -73 (-82 to -66) | 100% | 3 | 0.1 |
-| Oracle (knows the future) | 0 | 0 | -76 (-82 to -67) | 100% | 3 | 0.1 |
+| Wait for repair | 40 | 69 |  | 17% | 0 | 0.0 |
+| First in, first out | 2 | 19 | -59 (-75 to -14) | 92% | 12 | 0.0 |
+| Shortest time first | 2 | 26 | -43 (-54 to +11) | 92% | 12 | 0.0 |
+| Earliest due date | 0 | 0 | -69 (-79 to -59) | 100% | 12 | 0.0 |
+| Least slack first | 0 | 0 | -69 (-79 to -59) | 100% | 12 | 0.0 |
+| CP-SAT, least total delay | 0 | 0 | -69 (-77 to -59) | 100% | 2 | 0.1 |
+| CP-SAT, protect the worst order | 0 | 0 | -69 (-77 to -59) | 100% | 2 | 0.1 |
+| Robust CP-SAT | 0 | 0 | -69 (-77 to -59) | 100% | 6 | 1.2 |
+| Oracle (knows the future) | 0 | 0 | -69 (-79 to -59) | 100% | 2 | 0.1 |

@@ -223,7 +223,7 @@ def main() -> None:
 
     dem = commands.add_parser("demo", help="show one scenario with and without replanning")
     dem.add_argument("--scenario", default="S1")
-    dem.add_argument("--seed", type=int, default=1005)
+    dem.add_argument("--seed", type=int, default=1011)
     dem.add_argument("--planner", choices=("cpsat", "cpsat-worst"), default="cpsat")
     dem.add_argument("--no-animation", action="store_true")
     dem.add_argument("--configs", type=Path, default=Path("configs"))
