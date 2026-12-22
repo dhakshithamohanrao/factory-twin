@@ -62,7 +62,7 @@ def draw_learning_curves(path: Path, folder: Path = POLICIES) -> None:
             alpha=1 if chosen else 0.45,
         )
     final = next(c for c in curves if c["seed"] == middle)["points"][-1]["delay"]
-    ax.plot(last, final, "o", color=ON_TIME, markersize=8)
+    ax.plot(last, final, "o", color=ON_TIME, markersize=8, clip_on=False)
     ax.annotate(
         f"Median seed, {final:.1f}",
         (last, final),

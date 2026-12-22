@@ -14,12 +14,16 @@ from factory_twin.planners.problem import expected_up
 from factory_twin.planners.robust import RobustCpSat
 from factory_twin.planners.rules import RULES, Dispatching, Planner, WaitForRepair
 from factory_twin.planners.validator import validate
+from factory_twin.rl.policy import RlPlanner
+from factory_twin.rl.results import load_policy
 from factory_twin.sim.engine import FactorySim
 from factory_twin.sim.kpis import Kpis, calculate_kpis
 from factory_twin.sim.randomness import Outage, processing_factor
 from factory_twin.twin.state import StateTracker
 
-PLANNERS = ("wait", *RULES, "cpsat", "cpsat-worst", "robust", "oracle")
+PLANNERS = ("wait", *RULES, "rl", "rl-best", "cpsat", "cpsat-worst", "robust", "oracle")
+RL_SEEDS = tuple(f"rl-{i}" for i in range(5))
+"""All trained policies. The planner "rl" is the median one of them."""
 WORST_FIRST = Weights(worst=10)
 """Puts the latest order first. One minute there counts like ten minutes elsewhere."""
 FIRST_PLAN = SolverSettings(seconds=600, work_limit=6)
@@ -93,6 +97,11 @@ def make_planner(
         return CpSat(weights or WORST_FIRST, settings, name)
     if name == "robust":
         return RobustCpSat(weights=weights, settings=settings)
+    if name == "rl-best":
+        return RlPlanner(load_policy(), samples=100, name=name)
+    if name == "rl" or name in RL_SEEDS:
+        seed = None if name == "rl" else int(name.removeprefix("rl-"))
+        return RlPlanner(load_policy(seed), name=name)
     if name == "oracle":
         steps = [op.key for o in (*case.orders, *case.rush_orders) for op in o.operations]
         factors = {

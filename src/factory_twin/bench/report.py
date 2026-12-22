@@ -14,7 +14,7 @@ from typing import Any
 import numpy as np
 
 from factory_twin.bench.resume import run_jobs
-from factory_twin.bench.runner import PLANNERS, build_case, make_planner, run_case
+from factory_twin.bench.runner import PLANNERS, RL_SEEDS, build_case, make_planner, run_case
 from factory_twin.bench.scenario import load_scenario
 
 DEV_SEEDS = range(1000, 1200)
@@ -28,11 +28,13 @@ NAMES = {
     "spt": "Shortest time first",
     "edd": "Earliest due date",
     "slack": "Least slack first",
+    "rl": "Learned policy",
+    "rl-best": "Learned policy, best of 100 tries",
     "cpsat": "CP-SAT, least total delay",
     "cpsat-worst": "CP-SAT, protect the worst order",
     "robust": "Robust CP-SAT",
     "oracle": "Oracle (knows the future)",
-}
+} | {name: f"Learned policy, seed {name[-1]}" for name in RL_SEEDS}
 
 
 def run_seed(scenario_name: str, seed: int, planners: Sequence[str], configs: Path) -> list[Row]:
@@ -62,16 +64,41 @@ def run_seed(scenario_name: str, seed: int, planners: Sequence[str], configs: Pa
 
 
 def run_benchmark(
-    jobs: Iterable[tuple[str, int]], configs: Path, parallel: int, resume: Path | None = None
+    jobs: Iterable[tuple[str, int]],
+    configs: Path,
+    parallel: int,
+    resume: Path | None = None,
+    planners: Sequence[str] = PLANNERS,
 ) -> list[Row]:
     def job(scenario: str, seed: int) -> list[Row]:
-        rows = run_seed(scenario, seed, PLANNERS, configs)
+        rows = run_seed(scenario, seed, planners, configs)
         print(f"{scenario} seed {seed} done", flush=True)
         return rows
 
     # Threads are enough, because the solver works outside Python's lock.
     named = [(f"{s}-{seed}", partial(job, s, seed)) for s, seed in jobs]
     return [row for rows in run_jobs(named, parallel, resume) for row in rows]
+
+
+def read_rows(path: Path) -> list[Row]:
+    """The rows of an earlier benchmark."""
+    texts = {"scenario", "planner"}
+    with path.open(encoding="utf-8", newline="") as file:
+        return [
+            {k: v if k in texts else json.loads(v) for k, v in row.items()}
+            for row in csv.DictReader(file)
+        ]
+
+
+def merge(old: Sequence[Row], new: Sequence[Row]) -> list[Row]:
+    """Order sets are repeatable, so planners can join an earlier benchmark later."""
+
+    def key(row: Row) -> tuple[Any, ...]:
+        return row["scenario"], row["seed"], row["planner"]
+
+    order = {name: i for i, name in enumerate((*PLANNERS, *RL_SEEDS))}
+    rows = {key(r): r for r in [*old, *new]}
+    return sorted(rows.values(), key=lambda r: (r["scenario"], r["seed"], order[r["planner"]]))
 
 
 def bootstrap_median(values: Sequence[float], repeats: int = 10_000) -> tuple[float, float]:
@@ -139,7 +166,9 @@ def overview(summary: Sequence[Row], titles: dict[str, str]) -> str:
         "|---|" + "---:|" * len(planners),
     ]
     for scenario, title in titles.items():
-        cells = " | ".join(f"{value[scenario, p]:.0f}" for p in planners)
+        cells = " | ".join(
+            f"{value[scenario, p]:.0f}" if (scenario, p) in value else "" for p in planners
+        )
         lines.append(f"| {scenario}: {title} | {cells} |")
     return "\n".join(lines)
 

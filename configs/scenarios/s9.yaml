@@ -1,0 +1,5 @@
+name: S9
+title: The M3 repair takes eight hours, as announced
+tests: Repair times longer than any announced one in the training of the learning planner.
+outages:
+  - { machine: M3, start: 120, duration: 480, estimate: 480 }

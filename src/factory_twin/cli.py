@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import threading
 import time
@@ -61,19 +62,26 @@ def bench(args: argparse.Namespace) -> None:
     from factory_twin.bench.report import (
         DEV_SEEDS,
         TEST_SEEDS,
+        merge,
         overview,
+        read_rows,
         run_benchmark,
         table,
         update_readme,
         write_results,
     )
+    from factory_twin.bench.runner import PLANNERS
     from factory_twin.bench.scenario import load_scenario
 
     seeds = TEST_SEEDS if args.final else DEV_SEEDS
     titles = {s: load_scenario(s, args.configs)[0].title for s in args.scenarios}
     counts = {s: args.main_sets if s == "S1" else args.sets for s in args.scenarios}
     jobs = [(s, seed) for s, n in counts.items() for seed in seeds[:n]]
-    rows = run_benchmark(jobs, args.configs, args.parallel, args.resume)
+    rows = run_benchmark(jobs, args.configs, args.parallel, args.resume, args.planners or PLANNERS)
+    if args.add:
+        rows = merge(read_rows(args.out / "runs.csv"), rows)
+        names = sorted({r["scenario"] for r in rows})
+        titles = {s: load_scenario(s, args.configs)[0].title for s in names}
     summary = write_results(rows, args.out, titles)
     print(overview(summary, titles))
     if args.readme:
@@ -97,6 +105,20 @@ def train(args: argparse.Namespace) -> None:
     factory = load_scenario("S1", args.configs)[1]
     for seed in args.seeds:
         train_seed(factory, seed, args.out or POLICIES, args.cache, Settings())
+
+
+def _model_options(args: argparse.Namespace) -> dict[str, object]:
+    """use_mmap reads the model from the disk instead of copying it into memory."""
+    return {"num_gpu": 0, "use_mmap": True} if args.processor_only else {}
+
+
+def agent_eval(args: argparse.Namespace) -> None:
+    from factory_twin.agent.evaluate import evaluate
+    from factory_twin.agent.model import OllamaModel
+
+    model = OllamaModel(args.model, args.ollama, **_model_options(args))
+    result = evaluate(model, args.cases, args.configs, args.out, full=not args.only_reading)
+    print(json.dumps(result["summary"], indent=1))
 
 
 def demo(args: argparse.Namespace) -> None:
@@ -134,7 +156,14 @@ def _serve(args: argparse.Namespace, bus: Bus) -> None:
 
     twin = TwinService(bus, Store(args.database), passports=args.passports)
     threading.Thread(target=twin.run, daemon=True).start()
-    app = create_app(twin, args.dashboard)
+    assistant = None
+    if args.model:
+        from factory_twin.agent.assistant import Assistant
+        from factory_twin.agent.model import OllamaModel
+
+        model = OllamaModel(args.model, args.ollama, **_model_options(args))
+        assistant = Assistant(twin, model, traces=Path("runs/traces"))
+    app = create_app(twin, args.dashboard, assistant)
     print(f"Open http://localhost:{args.port}", flush=True)
     uvicorn.run(app, host=args.host, port=args.port, log_level="warning")
     twin.stop()
@@ -193,13 +222,15 @@ def main() -> None:
     sim.set_defaults(run=simulate)
 
     ben = commands.add_parser("bench", help="compare all planners on the scenarios")
-    ben.add_argument("--scenarios", nargs="+", default=[f"S{i}" for i in range(1, 9)])
+    ben.add_argument("--scenarios", nargs="+", default=[f"S{i}" for i in range(1, 10)])
     ben.add_argument("--main-sets", type=int, default=20, help="order sets for S1")
     ben.add_argument("--sets", type=int, default=10, help="order sets for the other scenarios")
     ben.add_argument("--final", action="store_true", help="use the held-out test order sets")
     ben.add_argument("--parallel", type=int, default=2, help="shifts at the same time")
     ben.add_argument("--configs", type=Path, default=Path("configs"))
     ben.add_argument("--out", type=Path, default=Path("experiments/results/dev"))
+    ben.add_argument("--planners", nargs="+", help="default: all")
+    ben.add_argument("--add", action="store_true", help="add to the results in --out")
     ben.add_argument("--readme", type=Path, help="also update the tables in this file")
     ben.add_argument("--resume", type=Path, help="keep finished shifts here and continue")
     ben.set_defaults(run=bench)
@@ -234,6 +265,16 @@ def main() -> None:
     pas.add_argument("--out", type=Path, default=Path("passports"))
     pas.set_defaults(run=passports)
 
+    age = commands.add_parser("agent-eval", help="test the agent with a local model")
+    age.add_argument("--model", required=True, help="name of an Ollama model")
+    age.add_argument("--ollama", default=os.environ.get("OLLAMA_URL", "http://127.0.0.1:11434"))
+    age.add_argument("--cases", type=Path, default=Path("experiments/agent/cases.yaml"))
+    age.add_argument("--configs", type=Path, default=Path("configs"))
+    age.add_argument("--out", type=Path, default=Path("experiments/agent/results"))
+    age.add_argument("--only-reading", action="store_true", help="skip the full workflow")
+    age.add_argument("--processor-only", action="store_true", help="do not use the graphics card")
+    age.set_defaults(run=agent_eval)
+
     broker = argparse.ArgumentParser(add_help=False)
     broker.add_argument("--broker", default=os.environ.get("MQTT_HOST", "localhost"))
     broker.add_argument("--broker-port", type=int, default=1883)
@@ -243,6 +284,13 @@ def main() -> None:
     web.add_argument("--database", default=os.environ.get("DATABASE_URL", "sqlite://"))
     web.add_argument("--passports", type=Path, default=Path("passports/reference"))
     web.add_argument("--dashboard", type=Path, default=Path("dashboard/dist"))
+    web.add_argument(
+        "--model",
+        default=os.environ.get("AGENT_MODEL"),
+        help="local Ollama model for requests in words. Without it, there is no request box",
+    )
+    web.add_argument("--processor-only", action="store_true", help="do not use the graphics card")
+    web.add_argument("--ollama", default=os.environ.get("OLLAMA_URL", "http://127.0.0.1:11434"))
     plant = argparse.ArgumentParser(add_help=False)
     plant.add_argument("--factory", type=Path, default=Path("configs/reference.yaml"))
     plant.add_argument("--seed", type=int, default=1000)

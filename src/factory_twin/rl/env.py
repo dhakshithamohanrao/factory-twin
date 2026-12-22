@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -78,13 +79,30 @@ def load_situations(
     return [FactoryState.model_validate_json(line) for line in lines]
 
 
+@dataclass(frozen=True)
+class Situation:
+    problem: Problem
+    down: tuple[str, ...]
+
+
+def prepare(states: Iterable[FactoryState]) -> list[Situation]:
+    """What the environments need. All of them can share one list."""
+    return [
+        Situation(
+            build_problem(s),
+            tuple(m for m, x in s.machines.items() if x.status is MachineStatus.DOWN),
+        )
+        for s in states
+    ]
+
+
 class SchedulingEnv(gym.Env[Array, np.int64]):
     metadata = {"render_modes": []}  # noqa: RUF012
 
-    def __init__(self, states: Sequence[FactoryState], repair_sigma: float = 0.4) -> None:
+    def __init__(self, situations: Sequence[Situation], repair_sigma: float = 0.4) -> None:
         self.observation_space = gym.spaces.Box(-10, 10, (OBSERVATION,), np.float32)
         self.action_space = gym.spaces.Discrete(SLOTS + 1)
-        self._situations = [(build_problem(s), s) for s in states]
+        self._situations = situations
         self._sigma = repair_sigma
         self.game: Dispatcher
 
@@ -92,14 +110,12 @@ class SchedulingEnv(gym.Env[Array, np.int64]):
         self, *, seed: int | None = None, options: dict[str, Any] | None = None
     ) -> tuple[Array, dict[str, Any]]:
         super().reset(seed=seed)
-        problem: Problem
-        problem, state = self._situations[int(self.np_random.integers(len(self._situations)))]
-        true_free = {}
-        for machine_id, machine in state.machines.items():
-            if machine.status is MachineStatus.DOWN:
-                rest = problem.machine_free[machine_id] - problem.now
-                factor = float(self.np_random.lognormal(0, self._sigma)) if self._sigma else 1.0
-                true_free[machine_id] = problem.now + ceil(rest * factor)
+        situation = self._situations[int(self.np_random.integers(len(self._situations)))]
+        problem, true_free = situation.problem, {}
+        for machine_id in situation.down:
+            rest = problem.machine_free[machine_id] - problem.now
+            factor = float(self.np_random.lognormal(0, self._sigma)) if self._sigma else 1.0
+            true_free[machine_id] = problem.now + ceil(rest * factor)
         self.game = Dispatcher(problem, true_free)
         return self.game.observation(), {}
 

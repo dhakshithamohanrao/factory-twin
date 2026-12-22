@@ -42,9 +42,9 @@ def random_policy(seed: int = 0) -> Policy:
 def test_gymnasium_accepts_the_environment(broken: FactoryState) -> None:
     from gymnasium.utils.env_checker import check_env
 
-    from factory_twin.rl.env import SchedulingEnv
+    from factory_twin.rl.env import SchedulingEnv, prepare
 
-    env = SchedulingEnv([broken])
+    env = SchedulingEnv(prepare([broken]))
     # The checker tries random actions, so masked actions must be allowed ones there.
     env.reset(seed=0)
     env.action_space.seed(0)
@@ -109,3 +109,46 @@ def test_numpy_and_pytorch_give_the_same_scores() -> None:
         expected = scorer.forward_actor(torch.from_numpy(x)).numpy()
     policy = scorer.export()
     assert np.allclose([policy.scores(row) for row in x], expected, atol=1e-5)
+
+
+def test_training_continues_after_a_crash(
+    broken: FactoryState, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    pytest.importorskip("sb3_contrib")
+    from factory_twin.rl import train as training
+
+    monkeypatch.setattr(training, "VALIDATION", 1)
+    settings = training.Settings(
+        situations=3,
+        steps=(("tiny", 64), ("failure", 192)),
+        envs=2,
+        rollout=16,
+        batch=32,
+        epochs=1,
+        evaluate_every=32,
+    )
+    for level in ("tiny", "failure"):
+        text = (broken.model_dump_json() + "\n") * 3
+        (tmp_path / f"{level}-3.jsonl").write_text(text, encoding="utf-8")
+    factory = load_scenario("S1", CONFIGS)[1]
+    measured = training.policy_delay
+    calls = 0
+
+    def crash(*args: object) -> float:
+        nonlocal calls
+        calls += 1
+        if calls == 6:
+            raise MemoryError
+        return measured(*args)  # type: ignore[arg-type]
+
+    monkeypatch.setattr(training, "policy_delay", crash)
+    out = tmp_path / "policies"
+    with pytest.raises(MemoryError):
+        training.train(factory, 0, out, tmp_path, settings)
+    assert not (out / "policy-0.npz").exists()
+    result = training.train(factory, 0, out, tmp_path, settings)
+
+    steps = [p["steps"] for p in result["points"]]
+    assert len(result["continued_at"]) == 1 and result["continued_at"][0] in steps[1:-1]
+    assert steps == sorted(steps) and steps[-1] == 256
+    assert sorted(p.name for p in out.iterdir()) == ["curve-0.json", "policy-0.npz"]
