@@ -59,9 +59,6 @@ RULES: dict[str, Rule] = {
     "slack": lambda problem, task, ready: (
         problem.orders[task.order].due - work_left(problem, task),
     ),
-    "slack": lambda problem, task, ready: (
-        problem.orders[task.order].due - work_left(problem, task),
-    ),
 }
 
 
