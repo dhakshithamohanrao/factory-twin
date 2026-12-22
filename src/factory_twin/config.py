@@ -8,6 +8,7 @@ import yaml
 from pydantic import Field
 
 from factory_twin.domain.models import Frozen, Machine, Operation, Order
+from factory_twin.passports.repository import load_machines
 from factory_twin.sim.randomness import FailureModel, stream
 
 
@@ -29,6 +30,7 @@ class FactoryConfig(Frozen):
     name: str
     shift_start: str = "08:00"
     machines: tuple[Machine, ...]
+    """Read from the machine passports in the folder that the file names."""
     orders: OrderMix
     processing_variation: float = Field(default=0, ge=0)
     resume_interrupted: bool = False
@@ -36,7 +38,10 @@ class FactoryConfig(Frozen):
 
 
 def load_factory(path: Path) -> FactoryConfig:
-    return FactoryConfig.model_validate(yaml.safe_load(path.read_text(encoding="utf-8")))
+    content = yaml.safe_load(path.read_text(encoding="utf-8"))
+    if "passports" in content:
+        content["machines"] = load_machines(path.parent / content.pop("passports"))
+    return FactoryConfig.model_validate(content)
 
 
 NO_DUE_DATE = 1e6

@@ -1,12 +1,13 @@
 [project]
 name = "factory-twin"
-version = "0.3.0"
+version = "0.4.0"
 description = "A simulated factory, a digital twin that mirrors it, and planners that repair the schedule when a machine fails"
 readme = "README.md"
 license = { text = "MIT" }
 authors = [{ name = "Dhakshitha Mohan Rao" }]
 requires-python = ">=3.12"
 dependencies = [
+    "basyx-python-sdk>=2",
     "fastapi>=0.120",
     "matplotlib>=3.10",
     "numpy>=2.1",
@@ -26,6 +27,7 @@ factory-twin = "factory_twin.cli:main"
 
 [dependency-groups]
 dev = [
+    "basyx-compliance-tool>=2.2",
     "httpx>=0.28",
     "hypothesis>=6.120",
     "mypy>=1.14",
@@ -43,9 +45,6 @@ build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/factory_twin"]
-
-[tool.uv]
-link-mode = "hardlink"
 
 [tool.ruff]
 line-length = 100

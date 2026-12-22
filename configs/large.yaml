@@ -1,22 +1,7 @@
 # A larger factory for scenario S6: 15 machines and 50 orders.
 name: large
 shift_start: "08:00"
-machines:
-  - { id: M1, setup_minutes: 5, capabilities: { cutting: 1.0 } }
-  - { id: M2, setup_minutes: 5, capabilities: { cutting: 1.25 } }
-  - { id: M3, setup_minutes: 5, capabilities: { milling: 1.0 } }
-  - { id: M4, setup_minutes: 5, capabilities: { milling: 1.25, drilling: 1.0 } }
-  - { id: M5, setup_minutes: 5, capabilities: { drilling: 1.0 } }
-  - { id: M6, setup_minutes: 5, capabilities: { assembly: 1.0 } }
-  - { id: M7, setup_minutes: 5, capabilities: { assembly: 1.0 } }
-  - { id: M8, setup_minutes: 5, capabilities: { cutting: 1.0 } }
-  - { id: M9, setup_minutes: 5, capabilities: { cutting: 1.25 } }
-  - { id: M10, setup_minutes: 5, capabilities: { milling: 1.0 } }
-  - { id: M11, setup_minutes: 5, capabilities: { milling: 1.0 } }
-  - { id: M12, setup_minutes: 5, capabilities: { milling: 1.25, drilling: 1.0 } }
-  - { id: M13, setup_minutes: 5, capabilities: { drilling: 1.0 } }
-  - { id: M14, setup_minutes: 5, capabilities: { drilling: 1.25 } }
-  - { id: M15, setup_minutes: 5, capabilities: { assembly: 1.25 } }
+passports: ../passports/large # one file per machine
 orders:
   count: 50
   steps:

@@ -1,14 +1,8 @@
 # The reference factory: a metal-parts shop with six machines and 12 orders per shift.
-# Times are in minutes. A time factor of 1.25 means the step takes 25% longer.
+# Times are in minutes. Skills, speeds and setup times are in the machine passports.
 name: reference
 shift_start: "08:00"
-machines:
-  - { id: M1, setup_minutes: 5, capabilities: { cutting: 1.0 } }
-  - { id: M2, setup_minutes: 5, capabilities: { cutting: 1.25 } }
-  - { id: M3, setup_minutes: 5, capabilities: { milling: 1.0 } }
-  - { id: M4, setup_minutes: 5, capabilities: { milling: 1.25, drilling: 1.0 } }
-  - { id: M5, setup_minutes: 5, capabilities: { drilling: 1.0 } }
-  - { id: M6, setup_minutes: 5, capabilities: { assembly: 1.0 } }
+passports: ../passports/reference # one file per machine
 orders:
   count: 12
   steps: # every order takes these steps in this sequence

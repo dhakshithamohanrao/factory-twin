@@ -9,6 +9,7 @@ from pydantic import Field
 
 from factory_twin.config import FactoryConfig, OrderMix, draw_orders, load_factory
 from factory_twin.domain.models import Frozen, Machine, Order
+from factory_twin.passports.repository import load_machines
 from factory_twin.sim.randomness import Outage, stream
 
 
@@ -59,10 +60,13 @@ class Scenario(Frozen):
     outages: tuple[OutageSpec, ...] = ()
     rush_orders: tuple[RushOrder, ...] = ()
     extra_machines: tuple[Machine, ...] = ()
-    extra_machines_known_to_first_plan: bool = Field(default=True)
+    extra_known_to_first_plan: bool = Field(default=True)
 
 
 def load_scenario(name: str, configs: Path) -> tuple[Scenario, FactoryConfig]:
     text = (configs / "scenarios" / f"{name.lower()}.yaml").read_text(encoding="utf-8")
-    scenario = Scenario.model_validate(yaml.safe_load(text))
+    content = yaml.safe_load(text)
+    if "extra_passports" in content:
+        content["extra_machines"] = load_machines(configs / content.pop("extra_passports"))
+    scenario = Scenario.model_validate(content)
     return scenario, load_factory(configs / f"{scenario.factory}.yaml")
