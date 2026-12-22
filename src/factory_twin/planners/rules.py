@@ -56,6 +56,7 @@ def work_left(problem: Problem, task: Task) -> int:
 RULES: dict[str, Rule] = {
     "fifo": lambda problem, task, ready: (ready,),
     "spt": lambda problem, task, ready: (min(task.minutes.values()),),
+    "edd": lambda problem, task, ready: (problem.orders[task.order].due,),
     "slack": lambda problem, task, ready: (
         problem.orders[task.order].due - work_left(problem, task),
     ),
