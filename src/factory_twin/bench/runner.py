@@ -11,6 +11,7 @@ from factory_twin.config import FactoryConfig, draw_orders
 from factory_twin.domain.models import Event, EventType, FactoryState, Machine, Order, Plan
 from factory_twin.planners.cpsat import CpSat, Oracle, SolverSettings, Weights
 from factory_twin.planners.problem import expected_up
+from factory_twin.planners.robust import RobustCpSat
 from factory_twin.planners.rules import RULES, Dispatching, Planner, WaitForRepair
 from factory_twin.planners.validator import validate
 from factory_twin.sim.engine import FactorySim
@@ -18,7 +19,7 @@ from factory_twin.sim.kpis import Kpis, calculate_kpis
 from factory_twin.sim.randomness import Outage, processing_factor
 from factory_twin.twin.state import StateTracker
 
-PLANNERS = ("wait", *RULES, "cpsat", "cpsat-worst", "oracle")
+PLANNERS = ("wait", *RULES, "cpsat", "cpsat-worst", "robust", "oracle")
 WORST_FIRST = Weights(worst=10)
 """Puts the latest order first. One minute there counts like ten minutes elsewhere."""
 FIRST_PLAN = SolverSettings(seconds=8)
@@ -54,7 +55,7 @@ def build_case(
 ) -> Case:
     """Draw the orders, plan them well for a day without trouble, and set the due dates."""
     machines = factory.machines + scenario.extra_machines
-    known = machines if scenario.extra_machines_known_to_first_plan else factory.machines
+    known = machines if scenario.extra_known_to_first_plan else factory.machines
     # A due date of zero makes lateness equal to finish time, so all orders finish early.
     orders = [o.model_copy(update={"due": 0.0}) for o in draw_orders(factory.orders, seed)]
     state = StateTracker.replay(FactorySim(known, orders).events).state
@@ -89,6 +90,8 @@ def make_planner(
         return CpSat(weights, settings)
     if name == "cpsat-worst":
         return CpSat(weights or WORST_FIRST, settings, name)
+    if name == "robust":
+        return RobustCpSat(weights=weights, settings=settings)
     if name == "oracle":
         steps = [op.key for o in (*case.orders, *case.rush_orders) for op in o.operations]
         factors = {

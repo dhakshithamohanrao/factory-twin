@@ -28,6 +28,7 @@ NAMES = {
     "edd": "Earliest due date",
     "cpsat": "CP-SAT, least total delay",
     "cpsat-worst": "CP-SAT, protect the worst order",
+    "robust": "Robust CP-SAT",
     "oracle": "Oracle (knows the future)",
 }
 

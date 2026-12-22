@@ -6,6 +6,7 @@ import logging
 import threading
 import time
 import uuid
+from pathlib import Path
 from typing import Any, Literal
 
 from pydantic import BaseModel
@@ -20,6 +21,7 @@ from factory_twin.domain.models import (
     Plan,
     StepStatus,
 )
+from factory_twin.passports.repository import with_live_status
 from factory_twin.planners.cpsat import CpSat, SolverSettings
 from factory_twin.planners.problem import (
     build_problem,
@@ -28,6 +30,7 @@ from factory_twin.planners.problem import (
     schedule,
     tardiness,
 )
+from factory_twin.planners.robust import RobustCpSat
 from factory_twin.planners.rules import Dispatching, Planner, WaitForRepair
 from factory_twin.planners.validator import validate
 from factory_twin.twin.estimates import FailureHistory
@@ -90,18 +93,20 @@ class TwinService:
         *,
         settings: SolverSettings | None = None,
         runs: int = 100,
+        passports: Path | None = None,
     ) -> None:
         self.bus = bus
         self.store = store
         self.runs = runs
-        settings = settings or SolverSettings()
+        self.passports = passports
+        self.history = FailureHistory(store.events())
         self.planners: list[Planner] = [
             WaitForRepair(),
             Dispatching("edd"),
             CpSat(settings=settings),
             CpSat(WORST_FIRST, settings, "cpsat-worst"),
+            RobustCpSat(lambda machine: self.history.repair_model(machine), settings=settings),
         ]
-        self.history = FailureHistory(store.events())
         self.proposals: list[Proposal] = []
         self.planning = False
         self.version = 0
@@ -319,6 +324,17 @@ class TwinService:
         self.bus.publish(COMMANDS, {"type": kind, "run": self._run, **content})
 
     # For the screen
+
+    def passport(self, machine: str) -> dict[str, Any]:
+        """The Asset Administration Shell of a machine with its current status."""
+        path = self.passports / f"{machine}.json" if self.passports else None
+        with self._lock:
+            state = self.snapshot().machines.get(machine)
+        if state is None or path is None or not path.exists():
+            raise NotPossible(f"There is no passport for {machine}.")
+        up = expected_up(state, self._factory_now) if state.down_since is not None else None
+        values = {"status": state.status.value, "down_since": state.down_since, "expected_up": up}
+        return with_live_status(path, values)
 
     def _changed(self) -> None:
         self.version += 1

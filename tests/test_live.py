@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -14,6 +16,7 @@ from factory_twin.planners.cpsat import SolverSettings
 from factory_twin.twin.service import NotPossible, TwinService
 from factory_twin.twin.store import Store
 
+PASSPORTS = Path(__file__).parents[1] / "passports" / "reference"
 FAST = SolverSettings(seconds=0.5, workers=4)
 
 
@@ -38,7 +41,7 @@ class LossyBus(MemoryBus):
 
 
 def start(factory: FactoryConfig, bus: MemoryBus) -> tuple[Emulator, TwinService]:
-    twin = TwinService(bus, Store(), settings=FAST, runs=10)
+    twin = TwinService(bus, Store(), settings=FAST, runs=10, passports=PASSPORTS)
     return Emulator(factory, bus, settings=FAST), twin
 
 
@@ -68,7 +71,18 @@ def test_closed_loop_over_a_bad_connection(reference: FactoryConfig) -> None:
     assert emulator.sim.machine_status["M3"] is MachineStatus.DOWN
     proposal = twin.make_proposal()
     assert proposal is not None and proposal.reason == "M3 failed"
-    assert {o.planner for o in proposal.options} == {"wait", "edd", "cpsat", "cpsat-worst"}
+    assert {o.planner for o in proposal.options} == {
+        "wait",
+        "edd",
+        "cpsat",
+        "cpsat-worst",
+        "robust",
+    }
+
+    passport = client.get("/api/machines/M3/passport").json()
+    live = next(m for m in passport["submodels"] if m["idShort"] == "LiveStatus")
+    assert live["submodelElements"][0]["value"] == "down"
+    assert client.get("/api/machines/M99/passport").status_code == 409
 
     # Nothing reaches the factory without approval.
     emulator.advance(5)
@@ -94,6 +108,8 @@ def test_closed_loop_over_a_bad_connection(reference: FactoryConfig) -> None:
     state = twin.snapshot()
     assert {k: s.status for k, s in state.steps.items()} == emulator.sim.step_status
     assert twin.store.events(emulator.run_id) == emulator.sim.events
+    repairs = client.get("/api/machines/M3/history").json()
+    assert len(repairs) == 1 and repairs[0]["announced"] == 240
     kinds = [r["kind"] for r in twin.store.records(emulator.run_id)]
     assert kinds[:4] == ["command", "proposal", "approved", "command"]
     view = client.get("/api/state").json()

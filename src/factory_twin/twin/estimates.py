@@ -50,6 +50,7 @@ class FailureHistory:
     def __init__(self, events: Iterable[Event] = ()) -> None:
         self._down: dict[str, Event] = {}
         self._log_ratios: dict[str, list[float]] = {}
+        self.repairs: dict[str, list[dict[str, float]]] = {}
         self._up_since: dict[str, float] = {}
         self._running: dict[str, list[float]] = {}
         for event in events:
@@ -67,6 +68,9 @@ class FailureHistory:
         elif event.type is EventType.MACHINE_UP and machine in self._down:
             down = self._down.pop(machine)
             took = max(event.time - down.time, 1e-3)
+            self.repairs.setdefault(machine, []).append(
+                {"start": down.time, "minutes": took, "announced": down.details["estimate"]}
+            )
             ratio = math.log(took / float(down.details["estimate"]))
             self._log_ratios.setdefault(machine, []).append(ratio)
             self._up_since[machine] = event.time

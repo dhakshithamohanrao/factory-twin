@@ -80,6 +80,14 @@ def bench(args: argparse.Namespace) -> None:
         update_readme(args.readme, {"S1": table(summary, "S1"), "all": overview(summary, titles)})
 
 
+def uncertainty(args: argparse.Namespace) -> None:
+    from factory_twin.bench.report import DEV_SEEDS
+    from factory_twin.bench.uncertainty import run_study
+
+    seeds = DEV_SEEDS[args.skip : args.skip + args.sets]
+    print(run_study(seeds, args.configs, args.out, args.draws, args.parallel))
+
+
 def demo(args: argparse.Namespace) -> None:
     from factory_twin.bench.runner import build_case, make_planner, run_case
     from factory_twin.bench.scenario import load_scenario
@@ -113,7 +121,7 @@ def _serve(args: argparse.Namespace, bus: Bus) -> None:
     from factory_twin.twin.service import TwinService
     from factory_twin.twin.store import Store
 
-    twin = TwinService(bus, Store(args.database))
+    twin = TwinService(bus, Store(args.database), passports=args.passports)
     threading.Thread(target=twin.run, daemon=True).start()
     app = create_app(twin, args.dashboard)
     print(f"Open http://localhost:{args.port}", flush=True)
@@ -154,6 +162,13 @@ def live(args: argparse.Namespace) -> None:
     _serve(args, bus)
 
 
+def passports(args: argparse.Namespace) -> None:
+    from factory_twin.passports.build import write_all
+
+    write_all(args.out)
+    print(f"Passports are in {args.out}")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(prog="factory-twin", description=__doc__)
     commands = parser.add_subparsers(required=True)
@@ -177,6 +192,15 @@ def main() -> None:
     ben.add_argument("--readme", type=Path, help="also update the tables in this file")
     ben.set_defaults(run=bench)
 
+    unc = commands.add_parser("uncertainty", help="compare basic and robust planning")
+    unc.add_argument("--sets", type=int, default=20)
+    unc.add_argument("--skip", type=int, default=0, help="start with a later order set")
+    unc.add_argument("--draws", type=int, default=200, help="true repair times per order set")
+    unc.add_argument("--parallel", type=int, default=2)
+    unc.add_argument("--configs", type=Path, default=Path("configs"))
+    unc.add_argument("--out", type=Path, default=Path("experiments/results/dev"))
+    unc.set_defaults(run=uncertainty)
+
     dem = commands.add_parser("demo", help="show one scenario with and without replanning")
     dem.add_argument("--scenario", default="S1")
     dem.add_argument("--seed", type=int, default=1005)
@@ -186,6 +210,10 @@ def main() -> None:
     dem.add_argument("--out", type=Path, default=Path("runs/demo"))
     dem.set_defaults(run=demo)
 
+    pas = commands.add_parser("passports", help="write the machine passports again")
+    pas.add_argument("--out", type=Path, default=Path("passports"))
+    pas.set_defaults(run=passports)
+
     broker = argparse.ArgumentParser(add_help=False)
     broker.add_argument("--broker", default=os.environ.get("MQTT_HOST", "localhost"))
     broker.add_argument("--broker-port", type=int, default=1883)
@@ -193,6 +221,7 @@ def main() -> None:
     web.add_argument("--host", default="127.0.0.1")
     web.add_argument("--port", type=int, default=8000)
     web.add_argument("--database", default=os.environ.get("DATABASE_URL", "sqlite://"))
+    web.add_argument("--passports", type=Path, default=Path("passports/reference"))
     web.add_argument("--dashboard", type=Path, default=Path("dashboard/dist"))
     plant = argparse.ArgumentParser(add_help=False)
     plant.add_argument("--factory", type=Path, default=Path("configs/reference.yaml"))

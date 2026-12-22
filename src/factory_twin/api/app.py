@@ -57,6 +57,14 @@ def create_app(twin: TwinService, dashboard: Path | None = None) -> FastAPI:
 
         return StreamingResponse(updates(), media_type="text/event-stream")
 
+    @app.get("/api/machines/{machine_id}/passport")
+    def passport(machine_id: str) -> dict[str, Any]:
+        return twin.passport(machine_id)
+
+    @app.get("/api/machines/{machine_id}/history")
+    def history(machine_id: str) -> list[dict[str, float]]:
+        return twin.history.repairs.get(machine_id, [])
+
     @app.post("/api/proposals/{proposal_id}/approve")
     def approve(proposal_id: str, approval: Approval) -> dict[str, Any]:
         plan = twin.approve(proposal_id, approval.planner)
