@@ -1,6 +1,6 @@
 [project]
 name = "factory-twin"
-version = "0.2.0"
+version = "0.3.0"
 description = "A simulated factory, a digital twin that mirrors it, and planners that repair the schedule when a machine fails"
 readme = "README.md"
 license = { text = "MIT" }
