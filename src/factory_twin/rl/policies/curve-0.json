@@ -1,0 +1,154 @@
+{
+ "seed": 0,
+ "settings": {
+  "situations": 1500,
+  "steps": [
+   [
+    "tiny",
+    100000
+   ],
+   [
+    "failure",
+    400000
+   ],
+   [
+    "varied",
+    500000
+   ]
+  ],
+  "envs": 16,
+  "rollout": 256,
+  "batch": 512,
+  "epochs": 6,
+  "learning_rate": 0.0003,
+  "gamma": 1.0,
+  "entropy": 0.01,
+  "width": 64,
+  "value_width": 128,
+  "evaluate_every": 50000
+ },
+ "references": {
+  "random": 109.34166666666665,
+  "slack": 33.155,
+  "fifo": 60.467499999999994,
+  "spt": 80.61166666666666,
+  "edd": 36.94
+ },
+ "points": [
+  {
+   "steps": 0,
+   "delay": 471.58333333333337,
+   "level": "tiny"
+  },
+  {
+   "steps": 53248,
+   "delay": 37.230000000000004,
+   "level": "tiny"
+  },
+  {
+   "steps": 102400,
+   "delay": 37.835,
+   "level": "tiny"
+  },
+  {
+   "steps": 102400,
+   "delay": 37.835,
+   "level": "failure"
+  },
+  {
+   "steps": 155648,
+   "delay": 35.0775,
+   "level": "failure"
+  },
+  {
+   "steps": 208896,
+   "delay": 33.2275,
+   "level": "failure"
+  },
+  {
+   "steps": 262144,
+   "delay": 31.940833333333334,
+   "level": "failure"
+  },
+  {
+   "steps": 315392,
+   "delay": 32.317499999999995,
+   "level": "failure"
+  },
+  {
+   "steps": 368640,
+   "delay": 31.894166666666663,
+   "level": "failure"
+  },
+  {
+   "steps": 421888,
+   "delay": 31.129166666666666,
+   "level": "failure"
+  },
+  {
+   "steps": 475136,
+   "delay": 30.925,
+   "level": "failure"
+  },
+  {
+   "steps": 503808,
+   "delay": 30.795,
+   "level": "failure"
+  },
+  {
+   "steps": 503808,
+   "delay": 30.795,
+   "level": "varied"
+  },
+  {
+   "steps": 557056,
+   "delay": 30.27083333333333,
+   "level": "varied"
+  },
+  {
+   "steps": 610304,
+   "delay": 30.34083333333333,
+   "level": "varied"
+  },
+  {
+   "steps": 663552,
+   "delay": 29.18916666666667,
+   "level": "varied"
+  },
+  {
+   "steps": 716800,
+   "delay": 28.6225,
+   "level": "varied"
+  },
+  {
+   "steps": 770048,
+   "delay": 28.016666666666662,
+   "level": "varied"
+  },
+  {
+   "steps": 823296,
+   "delay": 28.20333333333333,
+   "level": "varied"
+  },
+  {
+   "steps": 876544,
+   "delay": 27.876666666666665,
+   "level": "varied"
+  },
+  {
+   "steps": 929792,
+   "delay": 27.40916666666666,
+   "level": "varied"
+  },
+  {
+   "steps": 983040,
+   "delay": 27.4125,
+   "level": "varied"
+  },
+  {
+   "steps": 1007616,
+   "delay": 27.746666666666666,
+   "level": "varied"
+  }
+ ]
+}
