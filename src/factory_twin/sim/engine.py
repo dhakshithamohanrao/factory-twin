@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable, Generator, Iterable
+from collections.abc import Callable, Generator, Iterable, Mapping
 from contextlib import suppress
 from typing import Any
 
@@ -11,6 +11,7 @@ import simpy
 from factory_twin.domain.models import (
     Event,
     EventType,
+    FactoryState,
     Machine,
     MachineStatus,
     Operation,
@@ -18,6 +19,7 @@ from factory_twin.domain.models import (
     Plan,
     StepStatus,
     op_key,
+    step_minutes,
 )
 from factory_twin.sim.randomness import Outage, processing_factor
 
@@ -39,8 +41,9 @@ class FactorySim:
         processing_variation: float = 0.0,
         resume_interrupted: bool = False,
         on_event: Callable[[Event], None] | None = None,
+        start: float = 0.0,
     ) -> None:
-        self.env = simpy.Environment()
+        self.env = simpy.Environment(initial_time=start)
         self.machines = {m.id: m for m in machines}
         self.orders: dict[str, Order] = {}
         self.events: list[Event] = []
@@ -58,6 +61,7 @@ class FactorySim:
         self._progress: dict[str, float] = {}
         self._wake = {m: self.env.event() for m in self.machines}
         self._repaired: dict[str, simpy.Event] = {}
+        self._unfinished: dict[str, tuple[Operation, float]] = {}
 
         for machine in self.machines.values():
             self._emit(EventType.MACHINE_REGISTERED, machine=machine.id, data=machine.model_dump())
@@ -69,6 +73,42 @@ class FactorySim:
         self._workers = {m: self.env.process(self._work(m)) for m in self.machines}
         for machine_id, items in by_machine.items():
             self.env.process(self._fail(machine_id, items))
+
+    @classmethod
+    def from_state(
+        cls,
+        state: FactoryState,
+        *,
+        up_at: Mapping[str, float],
+        seed: int = 0,
+        processing_variation: float = 0.0,
+        resume_interrupted: bool = False,
+    ) -> FactorySim:
+        """Continue from a snapshot. `up_at` says when each broken machine works again."""
+        sim = cls(
+            [m.machine for m in state.machines.values()],
+            state.orders.values(),
+            seed=seed,
+            processing_variation=processing_variation,
+            resume_interrupted=resume_interrupted,
+            start=state.now,
+        )
+        for key, step in state.steps.items():
+            sim.step_status[key] = step.status
+            sim._open_steps -= step.status is StepStatus.DONE
+        for machine_id, machine in state.machines.items():
+            sim.machine_status[machine_id] = machine.status
+            if machine.status is MachineStatus.DOWN:
+                sim._repaired[machine_id] = sim.env.event()
+                sim.env.process(sim._repair(machine_id, up_at[machine_id] - state.now))
+            elif machine.step is not None:
+                step = state.steps[machine.step]
+                factor = processing_factor(seed, machine.step, processing_variation)
+                op = step.operation.model_copy(update={"minutes": step.operation.minutes * factor})
+                passed = state.now - (step.started or 0.0)
+                rest = max(0.0, step_minutes(machine.machine, op) - passed)
+                sim._unfinished[machine_id] = (step.operation, rest)
+        return sim
 
     # Control
 
@@ -119,6 +159,13 @@ class FactorySim:
         self._queues = queues
         self._emit(EventType.PLAN_APPLIED, data=plan.model_dump(mode="json"))
         self._wake_all()
+
+    def break_machine(self, outage: Outage) -> bool:
+        """Stop a machine now. Returns False if it is down already."""
+        if self.machine_status[outage.machine] is MachineStatus.DOWN:
+            return False
+        self.env.process(self._fail(outage.machine, [outage]))
+        return True
 
     def run_until(self, time: float) -> None:
         if time > self.now:
@@ -190,7 +237,11 @@ class FactorySim:
             # A failure interrupts the work. _fail has already put the step back in the queue.
             with suppress(simpy.Interrupt):
                 queue = self._queues[machine_id]
-                if self.machine_status[machine_id] is MachineStatus.DOWN:
+                if machine_id in self._unfinished:
+                    op, rest = self._unfinished.pop(machine_id)
+                    yield self.env.timeout(rest)
+                    self._complete(self.machines[machine_id], op)
+                elif self.machine_status[machine_id] is MachineStatus.DOWN:
                     yield self._repaired[machine_id]
                 elif not queue or not self._ready(self._ops[queue[0]]):
                     yield self._wake[machine_id]
@@ -218,10 +269,13 @@ class FactorySim:
                 self._progress[op.key] = share_done + (self.now - begin) / total
             raise
 
+        self._complete(machine, op)
+
+    def _complete(self, machine: Machine, op: Operation) -> None:
         self.step_status[op.key] = StepStatus.DONE
         self._open_steps -= 1
         self.machine_status[machine.id] = MachineStatus.IDLE
-        self._emit(EventType.STEP_FINISHED, **where)  # type: ignore[arg-type]
+        self._emit(EventType.STEP_FINISHED, machine=machine.id, order=op.order_id, step=op.step)
         if op.step == len(self.orders[op.order_id].operations) - 1:
             self._emit(EventType.ORDER_FINISHED, order=op.order_id)
         self._wake_all()
@@ -249,7 +303,10 @@ class FactorySim:
                 EventType.MACHINE_DOWN, machine=machine_id, data={"estimate": outage.estimate}
             )
             self._workers[machine_id].interrupt()
-            yield self.env.timeout(outage.duration)
-            self.machine_status[machine_id] = MachineStatus.IDLE
-            self._emit(EventType.MACHINE_UP, machine=machine_id)
-            self._repaired[machine_id].succeed()
+            yield from self._repair(machine_id, outage.duration)
+
+    def _repair(self, machine_id: str, minutes: float) -> Process:
+        yield self.env.timeout(max(0.0, minutes))
+        self.machine_status[machine_id] = MachineStatus.IDLE
+        self._emit(EventType.MACHINE_UP, machine=machine_id)
+        self._repaired[machine_id].succeed()
