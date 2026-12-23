@@ -10,6 +10,7 @@ import asyncio
 import base64
 import io
 import json
+import socket
 import subprocess
 import tempfile
 import urllib.request
@@ -19,7 +20,15 @@ from typing import Any
 import websockets
 from PIL import Image
 
-PORT = 9333
+
+def free_port() -> int:
+    """A new port each time, because a browser that is still closing blocks its old one."""
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        return int(s.getsockname()[1])
+
+
+PORT = free_port()
 
 
 def fetch(url: str) -> Any:
@@ -28,8 +37,8 @@ def fetch(url: str) -> Any:
 
 
 class Page:
-    def __init__(self, socket: Any) -> None:
-        self.socket, self.count = socket, 0
+    def __init__(self, connection: Any) -> None:
+        self.socket, self.count = connection, 0
 
     async def call(self, method: str, **params: Any) -> Any:
         self.count += 1
@@ -66,8 +75,8 @@ async def record(url: str, request: str, start: float, size: tuple[int, int]) ->
     tabs = fetch(f"http://127.0.0.1:{PORT}/json")
     address = next(t for t in tabs if t["type"] == "page")["webSocketDebuggerUrl"]
     frames: list[tuple[Image.Image, int]] = []
-    async with websockets.connect(address, max_size=None) as socket:
-        page = Page(socket)
+    async with websockets.connect(address, max_size=None) as connection:
+        page = Page(connection)
         await page.call(
             "Emulation.setDeviceMetricsOverride",
             width=size[0], height=size[1], deviceScaleFactor=1, mobile=False,

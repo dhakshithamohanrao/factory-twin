@@ -8,6 +8,8 @@ Von **Dhakshitha Mohan Rao**.
 
 ![Maschine 3 fällt um 10:00 Uhr aus. Warten im Vergleich zum Umplanen](docs/gifs/m3-replan.gif)
 
+[Video ansehen](docs/video/machine-3.mp4) (90 Sekunden, englische Untertitel, ohne Ton)
+
 ## Ergebnis
 
 Maschine 3 fällt für vier Stunden aus. Auf 200 vorher nie benutzten Auftragssätzen **senkt das Umplanen die mittlere Verspätung pro Auftrag von 171 auf 41 Minuten** (Median). Der Optimierer schlägt das Warten immer und alle vier einfachen Regeln auf 196 von 200 Sätzen. Der gelernte Planer braucht 47 Minuten, die beste einfache Regel 55.

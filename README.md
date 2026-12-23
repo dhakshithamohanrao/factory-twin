@@ -8,6 +8,8 @@ By **Dhakshitha Mohan Rao**. [Kurzfassung auf Deutsch](README.de.md)
 
 *Machine 3 fails at 10:00 and needs four hours. Above, the factory waits. Below, the optimizer moves work to other machines. This is a typical order set: most orders are still late, but by much less.*
 
+[Watch the 90-second video](docs/video/machine-3.mp4) of this scenario, with the agent and a second decision when the repair takes longer. It has captions and no sound.
+
 ## Results
 
 Machine 3 fails for four hours. On 200 order sets that were never used before, **replanning cuts the median delay per order from 171 to 41 minutes**. The optimizer beats waiting on every set, and all four simple rules on 196 of 200.
