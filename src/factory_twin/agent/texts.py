@@ -77,17 +77,17 @@ ENGLISH = {
 NAMES: dict[Language, dict[str, str]] = {
     "en": {
         "wait": "Wait for the repair",
-        "edd": "Earliest due date first",
-        "cpsat": "Least total delay",
-        "cpsat-worst": "Protect the worst order",
-        "robust": "Robust to the repair time",
+        "edd": "Earliest due date",
+        "cpsat": "Optimizer, least total delay",
+        "cpsat-worst": "Optimizer, protect the worst order",
+        "robust": "Optimizer, safe for long repairs",
     },
     "de": {
         "wait": "Auf die Reparatur warten",
-        "edd": "Frühester Liefertermin zuerst",
-        "cpsat": "Geringste Gesamtverspätung",
-        "cpsat-worst": "Spätesten Auftrag schützen",
-        "robust": "Robust gegen die Reparaturdauer",
+        "edd": "Frühester Liefertermin",
+        "cpsat": "Optimierer, wenig Gesamtverspätung",
+        "cpsat-worst": "Optimierer, schützt den spätesten Auftrag",
+        "robust": "Optimierer, sicher bei langen Reparaturen",
     },
 }
 
@@ -170,7 +170,7 @@ def understood(wishes: Checked, language: Language) -> str:
         ("pünktlich" if german else "on time", wishes.on_time),
         ("nicht ändern" if german else "do not change", wishes.leave_alone),
         ("nicht benutzen" if german else "do not use", wishes.do_not_use),
-        ("Ziel" if german else "goal", [names[PLANNER_OF[g]] for g in wishes.goals]),
+        ("Ziel" if german else "goal", [names[PLANNER_OF[g]].split(", ")[1] for g in wishes.goals]),
     ]
     text = "; ".join(f"{label}: {', '.join(values)}" for label, values in parts if values)
     return text or ("keine besonderen Wünsche" if german else "no special wishes")

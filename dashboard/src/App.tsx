@@ -144,7 +144,7 @@ function Ask({ busy, onAsk }: { busy: boolean; onAsk: (text: string) => void }) 
     >
       <label htmlFor="ask">What matters today? Write in English or German.</label>
       <div>
-        <input id="ask" value={text} maxLength={1000} onChange={(e) => setText(e.target.value)} placeholder="Customer Müller must ship today, and don't touch M6." />
+        <input id="ask" value={text} maxLength={1000} onChange={(e) => setText(e.target.value)} placeholder="Müller must ship today, and don't use M2." />
         <button className="primary" disabled={busy || !text.trim()}>Plan again</button>
       </div>
     </form>
@@ -165,7 +165,7 @@ function Plans({ proposal, planning, preview, onPreview, onApprove, onReject }: 
   if (!proposal) return <p>No plan is needed. Break a machine to see the planners at work.</p>;
   const name = (planner: string | null) => PLANNERS[planner ?? ""] ?? planner;
   const summary = {
-    open: `${proposal.reason} at ${clock(proposal.created_at)}. Recommended: ${name(proposal.recommended)}.`,
+    open: `${proposal.reason.charAt(0).toUpperCase()}${proposal.reason.slice(1)} at ${clock(proposal.created_at)}. Recommended: ${name(proposal.recommended)}.`,
     approved: `Approved and sent to the factory: ${name(proposal.chosen)}.`,
     rejected: "Rejected. The factory keeps its old plan.",
     outdated: "Outdated.",

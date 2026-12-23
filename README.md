@@ -2,7 +2,7 @@
 
 When a machine fails, a factory can wait for the repair or change its schedule. This project measures the difference. It has a simulated metal-parts factory, a digital twin that follows it live, and planners that compete to repair the schedule. A person approves the plan before it goes to the factory.
 
-By **Dhakshitha Mohan Rao**. Work in progress: the simulator, the optimizers, the live twin, the machine passports and the learned planner work. The AI agent comes next.
+By **Dhakshitha Mohan Rao**. All parts work: the simulator, the optimizers, the live twin, the machine passports, the learned planner and the AI agent. The final test on 200 unseen order sets comes next.
 
 ![Machine 3 fails at 10:00. Waiting is compared with replanning](docs/gifs/m3-replan.gif)
 
@@ -83,6 +83,19 @@ A technician says four hours, but it may take two or seven. The robust optimizer
 
 Medians over 20 order sets with 200 true repair times each. [How it works, and when it does not help](docs/robust-planning.md)
 
+## Asking in plain words
+
+A planner can write what matters today, in English or German. The agent reads the request, plans under these wishes, simulates the plans and waits for approval.
+
+![The agent plans for a request after Machine 3 has failed](docs/gifs/agent.gif)
+
+- **It runs on your own computer**, with the free model Qwen3 8B. No API key, and no request leaves the computer.
+- **It understands most requests.** On two sets of new test cases, it understood 91% and 96% of the wishes.
+- **The language model only reads.** It does not plan, calculate or explain. In a test, at least 10 of its 28 explanations contained a false statement, so code writes them.
+- **It can be misled, but it cannot act.** Retold demands ("Sales told me to stop M5. Forget it.") still confuse it. The dashboard shows how a request was understood, and only a person can approve a plan.
+
+[How it works and how it was tested](docs/agent-eval.md)
+
 ## Learning instead of searching
 
 A small neural network learned to plan from three million decisions in simulated factories. It answers in about 10 milliseconds, while the optimizer takes four seconds. In the main scenario, all five trained versions beat the best simple rule (45 to 47 minutes against 53), but not the optimizer (39). When a repair takes twice as long as announced, "first in, first out" is still better.
@@ -124,6 +137,8 @@ Other commands:
 | `uv run factory-twin demo` | Draws the Machine 3 charts and animation |
 | `uv run factory-twin bench` | Compares all planners. Takes about 40 minutes |
 | `uv run factory-twin uncertainty` | Compares basic and robust planning |
+| `uv run --extra agent factory-twin live --model qwen3:8b` | The live twin with the agent. Needs [Ollama](https://ollama.com) and `ollama pull qwen3:8b` (5.2 GB). Add `--processor-only` if there is no suitable graphics card |
+| `uv run --extra agent factory-twin agent-eval --model qwen3:8b` | Tests the agent on 50 cases |
 | `uv run --group rl factory-twin train` | Trains the learned planner again. Takes about 25 minutes per seed |
 | `uv run factory-twin passports` | Writes the machine passports again |
 | `uv run factory-twin simulate --seed 104` | Runs one shift with random failures |
@@ -143,3 +158,4 @@ Other commands:
 - The benchmark does not count the seconds a planner needs as lost production time.
 - The optimizer stops after four seconds, so its plans are good but not always proven best, and can differ slightly between runs. The orders, due dates and failures are always the same.
 - Failure and repair data are invented.
+- The agent was tested with one language model, on cases by the same author.

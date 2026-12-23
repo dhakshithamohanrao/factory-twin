@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.6.0
+
+- Agent that reads requests in English and German, plans under these wishes and waits for approval. It uses a free model on the same computer and needs no API key.
+- Request box in the dashboard. It shows how a request was understood and how likely each important order is on time.
+- 80 test cases with 20 attacks, and a report that includes what went wrong.
+- Orders have customers.
+- `scripts/record_agent.py` records the agent animation.
+
 ## v0.5.0
 
 - Learned planner, trained with reinforcement learning on five seeds. It beats the best simple rule in the main scenario, but not the optimizer.
