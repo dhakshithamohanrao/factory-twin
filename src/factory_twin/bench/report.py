@@ -201,6 +201,8 @@ def update_readme(readme: Path, blocks: dict[str, str]) -> None:
     text = readme.read_text(encoding="utf-8")
     for name, block in blocks.items():
         start, end = f"<!-- {name} -->", f"<!-- /{name} -->"
+        if start not in text:
+            continue
         before, rest = text.split(start, 1)
         text = f"{before}{start}\n{block}\n{end}{rest.split(end, 1)[1]}"
     readme.write_text(text, encoding="utf-8", newline="\n")

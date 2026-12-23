@@ -2,30 +2,32 @@
 
 When a machine fails, a factory can wait for the repair or change its schedule. This project measures the difference. It has a simulated metal-parts factory, a digital twin that follows it live, and planners that compete to repair the schedule. A person approves the plan before it goes to the factory.
 
-By **Dhakshitha Mohan Rao**. All parts work: the simulator, the optimizers, the live twin, the machine passports, the learned planner and the AI agent. The final test on 200 unseen order sets comes next.
+By **Dhakshitha Mohan Rao**. [Kurzfassung auf Deutsch](README.de.md)
 
 ![Machine 3 fails at 10:00. Waiting is compared with replanning](docs/gifs/m3-replan.gif)
 
-*Machine 3 fails at 10:00 and needs four hours. Above, the factory waits. Below, the optimizer moves work to other machines. This is order set 1011, the most typical one: most orders are still late, but by much less.*
+*Machine 3 fails at 10:00 and needs four hours. Above, the factory waits. Below, the optimizer moves work to other machines. This is a typical order set: most orders are still late, but by much less.*
 
-## Results so far
+## Results
 
-Machine 3 fails for four hours. Orders are due one hour after their planned finish. All values are medians over 20 order sets. Replanning cuts the average delay from 164 to 39 minutes, and the optimizer beats all four simple rules on 19 of 20 order sets.
+Machine 3 fails for four hours. On 200 order sets that were never used before, **replanning cuts the median delay per order from 171 to 41 minutes**. The optimizer beats waiting on every set, and all four simple rules on 196 of 200.
+
+![Median delay of all planners](docs/images/results.png)
 
 <!-- S1 -->
 | Planner | Average delay (min) | Worst order (min) | Change in worst order, 95% CI | On time | Moved steps | Slowest replan (s) |
 |---|---:|---:|---:|---:|---:|---:|
-| Wait for repair | 164 | 208 |  | 17% | 0 | 0.0 |
-| First in, first out | 53 | 191 | -20 (-41 to -11) | 38% | 12 | 0.0 |
-| Shortest time first | 78 | 290 | +80 (+65 to +97) | 50% | 12 | 0.0 |
-| Earliest due date | 70 | 128 | -71 (-84 to -59) | 25% | 10 | 0.0 |
-| Least slack first | 53 | 108 | -98 (-113 to -90) | 25% | 12 | 0.0 |
-| Learned policy | 45 | 97 | -113 (-123 to -106) | 25% | 12 | 0.0 |
-| Learned policy, best of 100 tries | 43 | 85 | -121 (-133 to -105) | 25% | 10 | 1.6 |
-| CP-SAT, least total delay | 39 | 142 | -69 (-96 to +1) | 33% | 7 | 4.3 |
-| CP-SAT, protect the worst order | 43 | 73 | -134 (-140 to -129) | 25% | 8 | 4.0 |
-| Robust CP-SAT | 39 | 197 | -5 (-56 to +21) | 33% | 8 | 11.4 |
-| Oracle (knows the future) | 37 | 170 | -26 (-79 to -2) | 33% | 6 | 4.3 |
+| Wait for repair | 171 | 216 |  | 17% | 0 | 0.1 |
+| First in, first out | 62 | 197 | -23 (-32 to -15) | 33% | 11 | 0.0 |
+| Shortest time first | 81 | 300 | +85 (+67 to +101) | 42% | 12 | 0.0 |
+| Earliest due date | 76 | 136 | -77 (-81 to -74) | 25% | 13 | 0.1 |
+| Least slack first | 55 | 108 | -104 (-107 to -102) | 25% | 13 | 0.1 |
+| Learned policy | 47 | 95 | -115 (-121 to -112) | 25% | 12 | 0.0 |
+| Learned policy, best of 100 tries | 43 | 99 | -113 (-119 to -110) | 25% | 10 | 1.5 |
+| CP-SAT, least total delay | 41 | 172 | -44 (-50 to -33) | 33% | 8 | 4.4 |
+| CP-SAT, protect the worst order | 43 | 81 | -130 (-134 to -128) | 25% | 7 | 3.9 |
+| Robust CP-SAT | 42 | 184 | -29 (-41 to -18) | 33% | 8 | 11.5 |
+| Oracle (knows the future) | 38 | 169 | -45 (-53 to -36) | 33% | 8 | 4.4 |
 <!-- /S1 -->
 
 Every planner faces the same orders, failures, repairs and processing times. The change is compared with waiting on the same order set.
@@ -35,18 +37,18 @@ Median average delay per order in all scenarios, in minutes:
 <!-- all -->
 | Scenario | Wait for repair | First in, first out | Shortest time first | Earliest due date | Least slack first | Learned policy | Learned policy, best of 100 tries | CP-SAT, least total delay | CP-SAT, protect the worst order | Robust CP-SAT | Oracle (knows the future) |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| S1: M3 fails for four hours | 164 | 53 | 78 | 70 | 53 | 45 | 43 | 39 | 43 | 39 | 37 |
-| S2: M6 fails for two hours | 40 | 46 | 51 | 40 | 40 | 40 | 39 | 39 | 40 | 39 | 38 |
-| S3: M3 and M5 fail together | 180 | 92 | 89 | 96 | 88 | 86 | 77 | 72 | 72 | 73 | 69 |
-| S4: A rush order arrives at 10:00 | 15 | 20 | 20 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| S5: The M3 repair takes twice as long as announced | 366 | 86 | 139 | 144 | 105 | 96 | 86 | 80 | 88 | 76 | 73 |
-| S6: 50 orders on 15 machines, M3 fails | 162 | 56 | 60 | 4 | 1 | 1 | 1 | 2 | 1 | 5 | 1 |
-| S7: The M3 repair takes two to seven hours | 225 | 66 | 93 | 99 | 76 | 69 | 60 | 56 | 64 | 54 | 53 |
-| S8: M6 fails, but M7 can assemble too | 40 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| S9: The M3 repair takes eight hours, as announced | 366 | 86 | 143 | 147 | 102 | 85 | 83 | 74 | 82 | 74 | 73 |
+| S1: M3 fails for four hours | 171 | 62 | 81 | 76 | 55 | 47 | 43 | 41 | 43 | 42 | 38 |
+| S2: M6 fails for two hours | 43 | 51 | 61 | 43 | 43 | 43 | 42 | 42 | 43 | 42 | 42 |
+| S3: M3 and M5 fail together | 183 | 96 | 96 | 99 | 78 | 81 | 72 | 70 | 73 | 72 | 65 |
+| S4: A rush order arrives at 10:00 | 15 | 27 | 21 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| S5: The M3 repair takes twice as long as announced | 373 | 99 | 156 | 160 | 110 | 95 | 90 | 83 | 90 | 82 | 78 |
+| S6: 50 orders on 15 machines, M3 fails | 165 | 57 | 65 | 6 | 1 | 2 | 1 | 2 | 2 | 8 | 1 |
+| S7: The M3 repair takes two to seven hours | 189 | 61 | 94 | 83 | 60 | 51 | 50 | 47 | 49 | 45 | 41 |
+| S8: M6 fails, but M7 can assemble too | 43 | 4 | 4 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| S9: The M3 repair takes eight hours, as announced | 373 | 94 | 156 | 164 | 104 | 89 | 88 | 79 | 88 | 79 | 78 |
 <!-- /all -->
 
-S1 uses 20 order sets, and the others use 10. These are development results. The final ones will use 200 order sets that are held out until then. [All results](experiments/results/dev/results.md) · [Planning rules](docs/decisions/0003-planning-rules.md)
+S1 uses 200 order sets, and the others use 50. The code was frozen before this test. [All results, limits and failed cases](docs/results.md) · [Planning rules](docs/decisions/0003-planning-rules.md)
 
 ## How it works
 
@@ -98,7 +100,7 @@ A planner can write what matters today, in English or German. The agent reads th
 
 ## Learning instead of searching
 
-A small neural network learned to plan from three million decisions in simulated factories. It answers in about 10 milliseconds, while the optimizer takes four seconds. In the main scenario, all five trained versions beat the best simple rule (45 to 47 minutes against 53), but not the optimizer (39). When a repair takes twice as long as announced, "first in, first out" is still better.
+A small neural network learned to plan from three million decisions in simulated factories. It answers in about 10 milliseconds, while the optimizer takes four seconds. In the final test of the main scenario, it needs 47 minutes, the best simple rule 55 and the optimizer 41. When a repair takes twice as long as announced, it is only as good as "first in, first out".
 
 ![Learning curves of all five seeds](docs/images/rl-learning-curves.png)
 
@@ -135,7 +137,8 @@ Other commands:
 | Command | What it does |
 |---|---|
 | `uv run factory-twin demo` | Draws the Machine 3 charts and animation |
-| `uv run factory-twin bench` | Compares all planners. Takes about 40 minutes |
+| `uv run factory-twin bench` | Compares all planners on the development order sets. Takes about 40 minutes |
+| `make bench` | Repeats the final test and writes all tables and the chart. Takes about three hours |
 | `uv run factory-twin uncertainty` | Compares basic and robust planning |
 | `uv run --extra agent factory-twin live --model qwen3:8b` | The live twin with the agent. Needs [Ollama](https://ollama.com) and `ollama pull qwen3:8b` (5.2 GB). Add `--processor-only` if there is no suitable graphics card |
 | `uv run --extra agent factory-twin agent-eval --model qwen3:8b` | Tests the agent on 50 cases |

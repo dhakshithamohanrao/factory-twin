@@ -37,6 +37,8 @@ The benchmark is different: every planner may replan when the repair ends or run
 | S5: the repair takes twice as long as announced | 80.3 | 75.6 | -2.8 | 8 of 10 |
 | S7: the repair takes two to seven hours | 56.5 | 54.5 | +1.0 | 4 of 10 |
 
+The [final test](results.md) on 50 new order sets confirms it: robust planning wins in S5 (41 of 50 sets, 3 minutes), loses about 2 minutes in S3, and makes no difference in S7.
+
 So replanning removes most of the advantage. The robust plan still helps when the repair takes much longer than announced (S5). In the other scenarios, the two are close, and with two broken machines the robust plan is slightly worse.
 
 ## When to use which

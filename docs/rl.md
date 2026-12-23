@@ -2,7 +2,7 @@
 
 Can a small neural network learn to plan, instead of searching for a plan every time? It answers in about 10 milliseconds, while the optimizer needs about four seconds. This page tells what worked and what did not.
 
-**Short answer:** it beats every simple rule in the main scenario, but not the optimizer. When a repair takes much longer than announced, "first in, first out" is still better.
+**Short answer:** it beats every simple rule in the main scenario, but not the optimizer. When a repair takes much longer than announced, it is no better than "first in, first out".
 
 ![Learning curves of all five seeds](images/rl-learning-curves.png)
 
@@ -21,6 +21,8 @@ The method is PPO with action masks. Training takes about 25 minutes per seed on
 `rl` uses the policy once. `rl-best` also tries 100 random variations of it and keeps the best plan, which takes about half a second.
 
 ## Results
+
+**In the [final test](results.md) on new order sets,** the learned planner reaches 47 minutes in S1, the best rule 55 and the optimizer 41. In S5 it is about even with the best rule. The numbers below are the development results that decided this phase.
 
 The training situations never overlap with the order sets of the benchmark.
 

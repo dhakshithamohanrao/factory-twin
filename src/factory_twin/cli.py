@@ -88,6 +88,21 @@ def bench(args: argparse.Namespace) -> None:
         update_readme(args.readme, {"S1": table(summary, "S1"), "all": overview(summary, titles)})
 
 
+def results(args: argparse.Namespace) -> None:
+    from factory_twin.bench.final import blocks, draw_main_scenario
+    from factory_twin.bench.report import read_rows, update_readme
+    from factory_twin.bench.scenario import load_scenario
+
+    rows = read_rows(args.data / "runs.csv")
+    names = sorted({r["scenario"] for r in rows})
+    titles = {s: load_scenario(s, args.configs)[0].title for s in names}
+    texts = blocks(rows, titles)
+    for page in args.pages:
+        update_readme(page, texts)
+    draw_main_scenario(rows, args.chart)
+    print(texts["rules"] + "\n\n" + texts["failed"])
+
+
 def uncertainty(args: argparse.Namespace) -> None:
     from factory_twin.bench.report import DEV_SEEDS
     from factory_twin.bench.uncertainty import run_study
@@ -236,6 +251,18 @@ def main() -> None:
     ben.add_argument("--readme", type=Path, help="also update the tables in this file")
     ben.add_argument("--resume", type=Path, help="keep finished shifts here and continue")
     ben.set_defaults(run=bench)
+
+    res = commands.add_parser("results", help="write all tables and the chart from the benchmark")
+    res.add_argument("--data", type=Path, default=Path("experiments/results/final"))
+    res.add_argument("--configs", type=Path, default=Path("configs"))
+    res.add_argument(
+        "--pages",
+        type=Path,
+        nargs="+",
+        default=[Path("README.md"), Path("README.de.md"), Path("docs/results.md")],
+    )
+    res.add_argument("--chart", type=Path, default=Path("docs/images/results.png"))
+    res.set_defaults(run=results)
 
     unc = commands.add_parser("uncertainty", help="compare basic and robust planning")
     unc.add_argument("--sets", type=int, default=20)
