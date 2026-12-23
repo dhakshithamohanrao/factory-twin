@@ -163,4 +163,5 @@ Other commands:
 - The benchmark does not count the seconds a planner needs as lost production time.
 - The optimizer stops after four seconds, so its plans are good but not always proven best, and can differ slightly between runs. The orders, due dates and failures are always the same.
 - Failure and repair data are invented.
+- There is no online demo. A hosted version on Azure was planned, but left out to avoid running costs. The demo runs on your own computer.
 - The agent was tested with one language model, on cases by the same author.
