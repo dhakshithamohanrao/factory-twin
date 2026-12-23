@@ -1,7 +1,8 @@
 """The agent's workflow: assess, generate, simulate, compare, explain, propose, wait.
 
-The language model works at two places only. It reads the request, and it explains the result.
-If it fails or runs out of time, the plain optimizer plan is proposed instead.
+The language model only reads the request. Code writes the explanation, because in tests a small
+model often made false statements with correct numbers. With `model_explains`, the model writes it.
+If the model fails or runs out of time, the plain optimizer plan is proposed instead.
 """
 
 from __future__ import annotations
@@ -80,9 +81,10 @@ class Agent:
         model: ChatModel | None,
         *,
         time_limit: float = TIME_LIMIT,
+        model_explains: bool = False,
         trace: Trace | None = None,
     ) -> None:
-        self.tools, self.model = tools, model
+        self.tools, self.model, self.model_explains = tools, model, model_explains
         self.trace = trace or Trace()
         self.proposal: Proposal | None = None
         self._left = time_limit
@@ -197,7 +199,7 @@ class Agent:
     def _explain(self, state: Run) -> Run:
         facts, language = state["facts"], state["language"]
         plain = texts.plain_explanation(facts, language)
-        if state["fallback"] or not state["request"].strip():
+        if not self.model_explains or state["fallback"] or not state["request"].strip():
             return {"explanation": plain}
         system = texts.EXPLAIN.format(language="German" if language == "de" else "English")
         user = f"Results:\n{json.dumps(facts, ensure_ascii=False, indent=1)}"
@@ -220,6 +222,9 @@ class Agent:
                 state["reason"],
                 time.perf_counter() - self._begin,
                 request=state["request"],
+                understood=""
+                if state["fallback"] or not state["request"].strip()
+                else texts.understood(self.tools.wishes, state["language"]),
                 explanation=state["explanation"],
                 notes=state["notes"],
                 fallback=state["fallback"],

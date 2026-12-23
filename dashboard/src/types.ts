@@ -42,6 +42,7 @@ export type Proposal = {
   status: "open" | "approved" | "rejected" | "outdated";
   chosen: string | null;
   request: string;
+  understood: string;
   explanation: string;
   notes: string[];
   fallback: boolean;

@@ -178,9 +178,11 @@ def test_language() -> None:
 
 def test_the_agent_reads_plans_and_explains(broken: FactoryState) -> None:
     model = Script(wishes(on_time_customers=["Müller"], leave_alone=["M5"]), "Der Plan passt.")
-    agent = Agent(toolbox(broken), model)
+    agent = Agent(toolbox(broken), model, model_explains=True)
     proposal = agent.start("Kunde Müller muss heute raus, und M5 nicht anfassen.")
     assert proposal.explanation == "Der Plan passt."
+    mine = [o.id for o in broken.orders.values() if o.customer == "Müller"]
+    assert proposal.understood == f"pünktlich: {', '.join(mine)}; nicht ändern: M5"
     assert {o.planner for o in proposal.options} == {"wait", "cpsat", "robust"}
     assert not proposal.fallback
     assert [s["step"] for s in agent.trace.steps][:3] == [
@@ -192,9 +194,25 @@ def test_the_agent_reads_plans_and_explains(broken: FactoryState) -> None:
     assert agent.trace.steps[-1] == {**agent.trace.steps[-1], "step": "decision"}
 
 
+def test_code_says_which_wishes_are_met(broken: FactoryState) -> None:
+    tools = toolbox(broken)
+    late = next(iter(tools.get_state()["open_orders"]))
+    model = Script(wishes(on_time_orders=[late]), "Everything is perfect.")
+    text = Agent(tools, model).start(f"{late} must be on time.").explanation
+    chance = round(100 * (1 - tools.forecasts[tools.best()].late_share[late]))
+    assert "perfect" not in text and f"{late} {chance}%" in text
+    assert ("Probably still late" in text) == (chance < 50)
+
+
+def test_a_broken_machine_is_not_a_wish(broken: FactoryState) -> None:
+    found = check(Wishes(do_not_use=["M3"]), "M3 is broken, what now?", broken)
+    assert not found.do_not_use
+    assert found.ignored == ["M3 is broken, so it only gets work after its repair"]
+
+
 def test_wrong_numbers_are_replaced(broken: FactoryState) -> None:
     model = Script(wishes(), "It saves 987 minutes.", "It saves 654 minutes.")
-    proposal = Agent(toolbox(broken), model).start("Please plan again.")
+    proposal = Agent(toolbox(broken), model, model_explains=True).start("Please plan again.")
     assert "987" in model.prompts[2]
     assert "987" not in proposal.explanation
     assert "654" not in proposal.explanation

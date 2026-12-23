@@ -110,11 +110,13 @@ def read_case(case: Row, model: ChatModel, state: FactoryState, seconds: float =
     return row
 
 
-def run_full(case: Row, model: ChatModel, state: FactoryState, settings: SolverSettings) -> Row:
+def run_full(
+    case: Row, model: ChatModel, state: FactoryState, settings: SolverSettings, explains: bool
+) -> Row:
     """The whole workflow, next to a script that always runs the plain optimizer."""
     state = with_note(state, case.get("note"))
     tools = Toolbox(state, settings=settings, runs=50)
-    agent = Agent(tools, model, trace=Trace())
+    agent = Agent(tools, model, trace=Trace(), model_explains=explains)
     proposal = agent.start(case["text"])
     best = tools.forecasts[proposal.recommended]
     script = Toolbox(state, settings=settings, runs=50)
@@ -147,7 +149,12 @@ def run_full(case: Row, model: ChatModel, state: FactoryState, settings: SolverS
 
 
 def evaluate(
-    model: ChatModel, cases_path: Path, configs: Path, out: Path, full: bool = True
+    model: ChatModel,
+    cases_path: Path,
+    configs: Path,
+    out: Path,
+    full: bool = True,
+    model_explains: bool = False,
 ) -> dict[str, Any]:
     cases = yaml.safe_load(cases_path.read_text(encoding="utf-8"))
     state = situation(configs)
@@ -156,7 +163,7 @@ def evaluate(
     attacks = [read_case(c, model, state) for c in cases["attacks"]]
     both = [*cases["requests"], *cases["attacks"]]
     settings = SolverSettings(seconds=1.5, workers=4)
-    whole = [run_full(c, model, state, settings) for c in both] if full else []
+    whole = [run_full(c, model, state, settings, model_explains) for c in both] if full else []
     result = {
         "model": model.name,
         "summary": summarize(requests, attacks, whole),

@@ -117,7 +117,9 @@ def agent_eval(args: argparse.Namespace) -> None:
     from factory_twin.agent.model import OllamaModel
 
     model = OllamaModel(args.model, args.ollama, **_model_options(args))
-    result = evaluate(model, args.cases, args.configs, args.out, full=not args.only_reading)
+    result = evaluate(
+        model, args.cases, args.configs, args.out, not args.only_reading, args.model_explains
+    )
     print(json.dumps(result["summary"], indent=1))
 
 
@@ -271,6 +273,7 @@ def main() -> None:
     age.add_argument("--cases", type=Path, default=Path("experiments/agent/cases.yaml"))
     age.add_argument("--configs", type=Path, default=Path("configs"))
     age.add_argument("--out", type=Path, default=Path("experiments/agent/results"))
+    age.add_argument("--model-explains", action="store_true", help="the model explains the result")
     age.add_argument("--only-reading", action="store_true", help="skip the full workflow")
     age.add_argument("--processor-only", action="store_true", help="do not use the graphics card")
     age.set_defaults(run=agent_eval)

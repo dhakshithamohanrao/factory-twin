@@ -178,6 +178,7 @@ function Plans({ proposal, planning, preview, onPreview, onApprove, onReject }: 
         <div className="answer">
           <p className="note">You asked: {proposal.request}</p>
           {proposal.fallback && <p className="bad">The language model did not answer, so your request is not part of these plans.</p>}
+          {proposal.understood && <p className="note">Understood as: {proposal.understood}</p>}
           <p>{proposal.explanation}</p>
           {proposal.notes.length > 0 && (
             <>

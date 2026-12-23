@@ -66,6 +66,8 @@ class Proposal(BaseModel):
     chosen: str | None = None
     request: str = ""
     """What the planner asked for in words, if anything."""
+    understood: str = ""
+    """How the request was read, written by code and not by the language model."""
     explanation: str = ""
     notes: list[str] = Field(default_factory=list)
     """Wishes that could not be used or met."""

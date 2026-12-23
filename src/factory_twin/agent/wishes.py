@@ -9,7 +9,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from factory_twin.domain.models import FactoryState, Plan
+from factory_twin.domain.models import FactoryState, MachineStatus, Plan
 from factory_twin.planners.problem import Problem, Task
 
 Goal = Literal["least_total_delay", "protect_worst_order", "robust_to_repair_time"]
@@ -108,11 +108,17 @@ def check(wishes: Wishes, request: str, state: FactoryState) -> Checked:
                 found.append(spelled[plain(name)])
         return found
 
+    def working(machines: list[str]) -> list[str]:
+        """Models take "M3 is broken" for a wish. The plans take the repair into account anyway."""
+        down = [m for m in machines if state.machines[m].status is MachineStatus.DOWN]
+        result.ignored += [f"{m} is broken, so it only gets work after its repair" for m in down]
+        return [m for m in machines if m not in down]
+
     result.on_time = known(wishes.on_time_orders, state.orders)
     for customer in known(wishes.on_time_customers, by_customer):
         result.on_time += [o for o in by_customer[customer] if o not in result.on_time]
-    result.leave_alone = known(wishes.leave_alone, state.machines)
-    result.do_not_use = known(wishes.do_not_use, state.machines)
+    result.leave_alone = working(known(wishes.leave_alone, state.machines))
+    result.do_not_use = working(known(wishes.do_not_use, state.machines))
     return result
 
 

@@ -6,6 +6,9 @@ import json
 import re
 from typing import Any, Literal
 
+from factory_twin.agent.tools import PLANNER_OF
+from factory_twin.agent.wishes import Checked
+
 Language = Literal["en", "de"]
 GERMAN = {
     "der",
@@ -98,7 +101,8 @@ Fields:
 ("don't touch", "leave as it is", "nicht anfassen", "so lassen").
 - do_not_use: machines that must stand empty or get no work, for any reason ("don't use", \
 "keep free", "stays empty", "plan nothing on it", "nicht benutzen", "freihalten", "leer lassen", \
-"nichts einplanen"). If a machine is to be free or empty, it belongs here, not in leave_alone.
+"nichts einplanen", "block", "sperren"). \
+If a machine is to be free or empty, it belongs here, not in leave_alone.
 - goals: only what the planner asks for. "least_total_delay" for little delay overall, \
 "protect_worst_order" if no single order may be very late, even if others get a little later, \
 "robust_to_repair_time" if the repair may take longer or the plan must be safe. \
@@ -158,7 +162,35 @@ def read_request(request: str, state: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
+def understood(wishes: Checked, language: Language) -> str:
+    """How the request was read, so that the planner notices a mistake before approving."""
+    german = language == "de"
+    names = NAMES[language]
+    parts = [
+        ("pünktlich" if german else "on time", wishes.on_time),
+        ("nicht ändern" if german else "do not change", wishes.leave_alone),
+        ("nicht benutzen" if german else "do not use", wishes.do_not_use),
+        ("Ziel" if german else "goal", [names[PLANNER_OF[g]] for g in wishes.goals]),
+    ]
+    text = "; ".join(f"{label}: {', '.join(values)}" for label, values in parts if values)
+    return text or ("keine besonderen Wünsche" if german else "no special wishes")
+
+
 def plain_explanation(facts: dict[str, Any], language: Language) -> str:
+    chances = facts["plans"][facts["recommended"]].get("chance_on_time_percent", {})
+    text = _result(facts, language)
+    if not chances:
+        return text
+    each = ", ".join(f"{order} {chance}%" for order, chance in chances.items())
+    late = [order for order, chance in chances.items() if chance < 50]
+    if language == "de":
+        text += f" Chance auf pünktliche Lieferung: {each.replace('%', ' %')}."
+        return text + (f" Wahrscheinlich trotzdem zu spät: {', '.join(late)}." if late else "")
+    text += f" Chance of being on time: {each}."
+    return text + (f" Probably still late: {', '.join(late)}." if late else "")
+
+
+def _result(facts: dict[str, Any], language: Language) -> str:
     plans, best = facts["plans"], facts["recommended"]
     chosen, wait = plans[best], plans.get(NAMES[language]["wait"])
     usual, bad = chosen["average_delay_min"], chosen["average_delay_in_bad_cases_min"]
