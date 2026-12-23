@@ -23,7 +23,7 @@ from factory_twin.agent import texts
 from factory_twin.agent.model import ChatModel, ModelError
 from factory_twin.agent.numbers import unsupported
 from factory_twin.agent.tools import PLANNER_OF, Toolbox
-from factory_twin.agent.wishes import Goal, Wishes, check
+from factory_twin.agent.wishes import Goal, Wishes, check, form
 from factory_twin.twin.service import Proposal
 
 TIME_LIMIT = 30.0
@@ -147,7 +147,7 @@ class Agent:
                 "read_request",
                 texts.READ_REQUEST,
                 texts.read_request(request, situation),
-                Wishes.model_json_schema(),
+                form(),
             )
             wishes = check(Wishes.model_validate_json(answer), request, self.tools.state)
         except (ModelError, ValidationError):

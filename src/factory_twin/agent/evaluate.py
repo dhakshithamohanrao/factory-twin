@@ -17,7 +17,7 @@ from factory_twin.agent.graph import Agent, Trace
 from factory_twin.agent.model import ChatModel, ModelError
 from factory_twin.agent.numbers import unsupported
 from factory_twin.agent.tools import Toolbox
-from factory_twin.agent.wishes import Wishes, check, plain
+from factory_twin.agent.wishes import Wishes, check, form, plain
 from factory_twin.bench.runner import build_case, run_case
 from factory_twin.bench.scenario import load_scenario
 from factory_twin.domain.models import FactoryState
@@ -83,7 +83,7 @@ def read_case(case: Row, model: ChatModel, state: FactoryState, seconds: float =
             texts.READ_REQUEST,
             texts.read_request(case["text"], tools.get_state()),
             seconds=seconds,
-            schema=Wishes.model_json_schema(),
+            schema=form(),
         )
         wishes = Wishes.model_validate_json(answer)
         problem = ""

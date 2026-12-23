@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from collections.abc import Iterable
 from dataclasses import replace
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -29,6 +29,12 @@ class Wishes(BaseModel):
     goals: list[Goal] = Field(default_factory=list)
     not_possible: list[str] = Field(default_factory=list)
     """Parts of the request that none of the fields can express."""
+
+
+def form() -> dict[str, Any]:
+    """The JSON schema for the model. Every field is required, so that it forgets none."""
+    schema = Wishes.model_json_schema()
+    return {**schema, "required": list(schema["properties"])}
 
 
 class Checked(BaseModel):
