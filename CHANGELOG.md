@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.0.0
+
+- Final test on 600 new shifts with frozen code. When Machine 3 fails for four hours, replanning cuts the median delay per order from 171 to 41 minutes. The optimizer beats all four simple rules on 196 of 200 order sets.
+- `docs/results.md` with all results, limits and failed cases.
+- `make bench` repeats the final test and writes all tables and the chart.
+- 90-second video of the Machine 3 scenario, and a short German README.
+- Not done from the original plan: a hosted demo on Azure, and a test in which a newcomer starts the demo from the README.
+
 ## v0.6.0
 
 - Agent that reads requests in English and German, plans under these wishes and waits for approval. It uses a free model on the same computer and needs no API key.
