@@ -75,10 +75,12 @@ def draw_learning_curves(path: Path, folder: Path = POLICIES) -> None:
     starts: dict[str, float] = {}
     for p in curves[0]["points"]:
         starts.setdefault(p["level"], p["steps"] / 1000)
-    names = {"tiny": "no failures", "failure": "with failures", "varied": "varied load"}
+    names = {"failure": "with failures", "varied": "varied load"}
     for level, start in starts.items():
         if start > 0:
             ax.axvline(start, color=GRID, linewidth=1.2)
+        if level == "tiny":
+            continue  # too short for a label
         ax.annotate(names[level], (start, 1), xycoords=("data", "axes fraction"), xytext=(5, -4),
                     textcoords="offset points", va="top", color=MUTED, fontsize=9)  # fmt: skip
     values = [p["delay"] for c in curves for p in c["points"] if p["steps"] > 0]

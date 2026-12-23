@@ -1,0 +1,132 @@
+{
+ "python": "3.12.10",
+ "ortools": "9.15.6755",
+ "summary": [
+  {
+   "scenario": "S1",
+   "planner": "wait",
+   "order_sets": 20,
+   "average_delay": 164.4655,
+   "priority_delay": 146.925,
+   "worst_delay": 207.784,
+   "on_time_share": 0.1667,
+   "moved_steps": 0.0,
+   "slowest_replan_seconds": 0.002,
+   "average_delay_change": 0.0,
+   "average_delay_change_ci": [
+    0.0,
+    0.0
+   ],
+   "worst_delay_change": 0.0,
+   "worst_delay_change_ci": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "scenario": "S1",
+   "planner": "rl-0",
+   "order_sets": 20,
+   "average_delay": 47.453,
+   "priority_delay": 35.07899999999999,
+   "worst_delay": 92.0925,
+   "on_time_share": 0.25,
+   "moved_steps": 11.5,
+   "slowest_replan_seconds": 0.04,
+   "average_delay_change": -115.1155,
+   "average_delay_change_ci": [
+    -120.7135,
+    -107.4565
+   ],
+   "worst_delay_change": -113.62,
+   "worst_delay_change_ci": [
+    -130.3345,
+    -107.025
+   ]
+  },
+  {
+   "scenario": "S1",
+   "planner": "rl-1",
+   "order_sets": 20,
+   "average_delay": 46.774,
+   "priority_delay": 33.626999999999995,
+   "worst_delay": 96.112,
+   "on_time_share": 0.25,
+   "moved_steps": 12.5,
+   "slowest_replan_seconds": 0.014,
+   "average_delay_change": -114.60650000000001,
+   "average_delay_change_ci": [
+    -119.75,
+    -108.55800000000002
+   ],
+   "worst_delay_change": -113.608,
+   "worst_delay_change_ci": [
+    -125.85300000000001,
+    -102.822
+   ]
+  },
+  {
+   "scenario": "S1",
+   "planner": "rl-2",
+   "order_sets": 20,
+   "average_delay": 45.485,
+   "priority_delay": 34.4935,
+   "worst_delay": 96.9805,
+   "on_time_share": 0.25,
+   "moved_steps": 11.5,
+   "slowest_replan_seconds": 0.011,
+   "average_delay_change": -114.72399999999999,
+   "average_delay_change_ci": [
+    -120.774,
+    -109.71050000000001
+   ],
+   "worst_delay_change": -113.45949999999999,
+   "worst_delay_change_ci": [
+    -123.084,
+    -105.762
+   ]
+  },
+  {
+   "scenario": "S1",
+   "planner": "rl-3",
+   "order_sets": 20,
+   "average_delay": 46.4735,
+   "priority_delay": 33.0195,
+   "worst_delay": 87.795,
+   "on_time_share": 0.25,
+   "moved_steps": 12.5,
+   "slowest_replan_seconds": 0.012,
+   "average_delay_change": -115.056,
+   "average_delay_change_ci": [
+    -119.28463749999999,
+    -110.102
+   ],
+   "worst_delay_change": -113.18599999999999,
+   "worst_delay_change_ci": [
+    -125.388,
+    -101.99350000000001
+   ]
+  },
+  {
+   "scenario": "S1",
+   "planner": "rl-4",
+   "order_sets": 20,
+   "average_delay": 45.593,
+   "priority_delay": 33.422,
+   "worst_delay": 92.33,
+   "on_time_share": 0.25,
+   "moved_steps": 12.0,
+   "slowest_replan_seconds": 0.011,
+   "average_delay_change": -116.88199999999999,
+   "average_delay_change_ci": [
+    -122.9005,
+    -111.71600000000001
+   ],
+   "worst_delay_change": -115.84,
+   "worst_delay_change_ci": [
+    -132.22250000000003,
+    -109.3495
+   ]
+  }
+ ]
+}

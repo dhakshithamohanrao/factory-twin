@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.5.0
+
+- Learned planner, trained with reinforcement learning on five seeds. It beats the best simple rule in the main scenario, but not the optimizer.
+- `factory-twin train` trains it again and continues after a crash. The trained policies are included and need no PyTorch.
+- New scenario S9 with an eight-hour repair, longer than any announced in the training.
+- Model card, learning curves and a report that includes what did not work.
+
 ## v0.4.0
 
 - Machine passports as Asset Administration Shells replace the machine list. They pass the official compliance check.

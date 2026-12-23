@@ -2,7 +2,7 @@
 
 When a machine fails, a factory can wait for the repair or change its schedule. This project measures the difference. It has a simulated metal-parts factory, a digital twin that follows it live, and planners that compete to repair the schedule. A person approves the plan before it goes to the factory.
 
-By **Dhakshitha Mohan Rao**. Work in progress: the simulator, the optimizers, the live twin and the machine passports work. Reinforcement learning and the AI agent come next.
+By **Dhakshitha Mohan Rao**. Work in progress: the simulator, the optimizers, the live twin, the machine passports and the learned planner work. The AI agent comes next.
 
 ![Machine 3 fails at 10:00. Waiting is compared with replanning](docs/gifs/m3-replan.gif)
 
@@ -20,6 +20,8 @@ Machine 3 fails for four hours. Orders are due one hour after their planned fini
 | Shortest time first | 78 | 290 | +80 (+65 to +97) | 50% | 12 | 0.0 |
 | Earliest due date | 70 | 128 | -71 (-84 to -59) | 25% | 10 | 0.0 |
 | Least slack first | 53 | 108 | -98 (-113 to -90) | 25% | 12 | 0.0 |
+| Learned policy | 45 | 97 | -113 (-123 to -106) | 25% | 12 | 0.0 |
+| Learned policy, best of 100 tries | 43 | 85 | -121 (-133 to -105) | 25% | 10 | 1.6 |
 | CP-SAT, least total delay | 39 | 142 | -69 (-96 to +1) | 33% | 7 | 4.3 |
 | CP-SAT, protect the worst order | 43 | 73 | -134 (-140 to -129) | 25% | 8 | 4.0 |
 | Robust CP-SAT | 39 | 197 | -5 (-56 to +21) | 33% | 8 | 11.4 |
@@ -31,16 +33,17 @@ Every planner faces the same orders, failures, repairs and processing times. The
 Median average delay per order in all scenarios, in minutes:
 
 <!-- all -->
-| Scenario | Wait for repair | First in, first out | Shortest time first | Earliest due date | Least slack first | CP-SAT, least total delay | CP-SAT, protect the worst order | Robust CP-SAT | Oracle (knows the future) |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| S1: M3 fails for four hours | 164 | 53 | 78 | 70 | 53 | 39 | 43 | 39 | 37 |
-| S2: M6 fails for two hours | 40 | 46 | 51 | 40 | 40 | 39 | 40 | 39 | 38 |
-| S3: M3 and M5 fail together | 180 | 92 | 89 | 96 | 88 | 72 | 72 | 73 | 69 |
-| S4: A rush order arrives at 10:00 | 15 | 20 | 20 | 0 | 0 | 0 | 0 | 0 | 0 |
-| S5: The M3 repair takes twice as long as announced | 366 | 86 | 139 | 144 | 105 | 80 | 88 | 76 | 73 |
-| S6: 50 orders on 15 machines, M3 fails | 162 | 56 | 60 | 4 | 1 | 2 | 1 | 5 | 1 |
-| S7: The M3 repair takes two to seven hours | 225 | 66 | 93 | 99 | 76 | 56 | 64 | 54 | 53 |
-| S8: M6 fails, but M7 can assemble too | 40 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Scenario | Wait for repair | First in, first out | Shortest time first | Earliest due date | Least slack first | Learned policy | Learned policy, best of 100 tries | CP-SAT, least total delay | CP-SAT, protect the worst order | Robust CP-SAT | Oracle (knows the future) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| S1: M3 fails for four hours | 164 | 53 | 78 | 70 | 53 | 45 | 43 | 39 | 43 | 39 | 37 |
+| S2: M6 fails for two hours | 40 | 46 | 51 | 40 | 40 | 40 | 39 | 39 | 40 | 39 | 38 |
+| S3: M3 and M5 fail together | 180 | 92 | 89 | 96 | 88 | 86 | 77 | 72 | 72 | 73 | 69 |
+| S4: A rush order arrives at 10:00 | 15 | 20 | 20 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| S5: The M3 repair takes twice as long as announced | 366 | 86 | 139 | 144 | 105 | 96 | 86 | 80 | 88 | 76 | 73 |
+| S6: 50 orders on 15 machines, M3 fails | 162 | 56 | 60 | 4 | 1 | 1 | 1 | 2 | 1 | 5 | 1 |
+| S7: The M3 repair takes two to seven hours | 225 | 66 | 93 | 99 | 76 | 69 | 60 | 56 | 64 | 54 | 53 |
+| S8: M6 fails, but M7 can assemble too | 40 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| S9: The M3 repair takes eight hours, as announced | 366 | 86 | 143 | 147 | 102 | 85 | 83 | 74 | 82 | 74 | 73 |
 <!-- /all -->
 
 S1 uses 20 order sets, and the others use 10. These are development results. The final ones will use 200 order sets that are held out until then. [All results](experiments/results/dev/results.md) · [Planning rules](docs/decisions/0003-planning-rules.md)
@@ -80,6 +83,14 @@ A technician says four hours, but it may take two or seven. The robust optimizer
 
 Medians over 20 order sets with 200 true repair times each. [How it works, and when it does not help](docs/robust-planning.md)
 
+## Learning instead of searching
+
+A small neural network learned to plan from three million decisions in simulated factories. It answers in about 10 milliseconds, while the optimizer takes four seconds. In the main scenario, all five trained versions beat the best simple rule (45 to 47 minutes against 53), but not the optimizer (39). When a repair takes twice as long as announced, "first in, first out" is still better.
+
+![Learning curves of all five seeds](docs/images/rl-learning-curves.png)
+
+[How it learns, and what did not work](docs/rl.md) · [Model card](docs/model-card-rl.md)
+
 ## Machine passports
 
 Each machine has a digital passport with its product data, skills and live status. It follows the Asset Administration Shell standard and three official templates of the Industrial Digital Twin Association, and passes the official compliance check in the tests. The makers and serial numbers are invented.
@@ -113,6 +124,7 @@ Other commands:
 | `uv run factory-twin demo` | Draws the Machine 3 charts and animation |
 | `uv run factory-twin bench` | Compares all planners. Takes about 40 minutes |
 | `uv run factory-twin uncertainty` | Compares basic and robust planning |
+| `uv run --group rl factory-twin train` | Trains the learned planner again. Takes about 25 minutes per seed |
 | `uv run factory-twin passports` | Writes the machine passports again |
 | `uv run factory-twin simulate --seed 104` | Runs one shift with random failures |
 | `uv run pytest` | Runs the tests |

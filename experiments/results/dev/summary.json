@@ -109,6 +109,48 @@
   },
   {
    "scenario": "S1",
+   "planner": "rl",
+   "order_sets": 20,
+   "average_delay": 45.485,
+   "priority_delay": 34.4935,
+   "worst_delay": 96.9805,
+   "on_time_share": 0.25,
+   "moved_steps": 11.5,
+   "slowest_replan_seconds": 0.021,
+   "average_delay_change": -114.72399999999999,
+   "average_delay_change_ci": [
+    -120.774,
+    -109.71050000000001
+   ],
+   "worst_delay_change": -113.45949999999999,
+   "worst_delay_change_ci": [
+    -123.084,
+    -105.762
+   ]
+  },
+  {
+   "scenario": "S1",
+   "planner": "rl-best",
+   "order_sets": 20,
+   "average_delay": 43.475,
+   "priority_delay": 31.603,
+   "worst_delay": 85.2975,
+   "on_time_share": 0.25,
+   "moved_steps": 10.0,
+   "slowest_replan_seconds": 1.61,
+   "average_delay_change": -119.41999999999999,
+   "average_delay_change_ci": [
+    -124.7235,
+    -113.2805
+   ],
+   "worst_delay_change": -121.0375,
+   "worst_delay_change_ci": [
+    -133.00400000000002,
+    -105.3125
+   ]
+  },
+  {
+   "scenario": "S1",
    "planner": "cpsat",
    "order_sets": 20,
    "average_delay": 39.148,
@@ -294,6 +336,48 @@
    "worst_delay_change_ci": [
     0.0,
     0.0
+   ]
+  },
+  {
+   "scenario": "S2",
+   "planner": "rl",
+   "order_sets": 10,
+   "average_delay": 39.8585,
+   "priority_delay": 35.541,
+   "worst_delay": 73.931,
+   "on_time_share": 0.1667,
+   "moved_steps": 6.5,
+   "slowest_replan_seconds": 0.007,
+   "average_delay_change": 0.0,
+   "average_delay_change_ci": [
+    -0.5770000000000017,
+    0.08800000000000097
+   ],
+   "worst_delay_change": 0.0,
+   "worst_delay_change_ci": [
+    0.0,
+    51.58500000000001
+   ]
+  },
+  {
+   "scenario": "S2",
+   "planner": "rl-best",
+   "order_sets": 10,
+   "average_delay": 39.293,
+   "priority_delay": 34.9165,
+   "worst_delay": 117.3515,
+   "on_time_share": 0.1667,
+   "moved_steps": 4.0,
+   "slowest_replan_seconds": 0.577,
+   "average_delay_change": -0.865000000000002,
+   "average_delay_change_ci": [
+    -1.8999999999999986,
+    -0.4190000000000005
+   ],
+   "worst_delay_change": 46.1535,
+   "worst_delay_change_ci": [
+    18.957499999999996,
+    51.58500000000001
    ]
   },
   {
@@ -487,6 +571,48 @@
   },
   {
    "scenario": "S3",
+   "planner": "rl",
+   "order_sets": 10,
+   "average_delay": 85.5735,
+   "priority_delay": 74.93100000000001,
+   "worst_delay": 133.2105,
+   "on_time_share": 0.04165,
+   "moved_steps": 12.0,
+   "slowest_replan_seconds": 0.011,
+   "average_delay_change": -95.3015,
+   "average_delay_change_ci": [
+    -104.2805,
+    -82.11049999999999
+   ],
+   "worst_delay_change": -79.25500000000002,
+   "worst_delay_change_ci": [
+    -96.9855,
+    -60.751000000000005
+   ]
+  },
+  {
+   "scenario": "S3",
+   "planner": "rl-best",
+   "order_sets": 10,
+   "average_delay": 77.386,
+   "priority_delay": 66.4825,
+   "worst_delay": 134.922,
+   "on_time_share": 0.04165,
+   "moved_steps": 10.5,
+   "slowest_replan_seconds": 0.756,
+   "average_delay_change": -100.94,
+   "average_delay_change_ci": [
+    -109.94749999999999,
+    -92.30599999999998
+   ],
+   "worst_delay_change": -78.13900000000001,
+   "worst_delay_change_ci": [
+    -94.71400000000001,
+    -66.27599999999998
+   ]
+  },
+  {
+   "scenario": "S3",
    "planner": "cpsat",
    "order_sets": 10,
    "average_delay": 71.53800000000001,
@@ -672,6 +798,48 @@
    "worst_delay_change_ci": [
     -198.308,
     -161.935
+   ]
+  },
+  {
+   "scenario": "S4",
+   "planner": "rl",
+   "order_sets": 10,
+   "average_delay": 0.0105,
+   "priority_delay": 0.031,
+   "worst_delay": 0.136,
+   "on_time_share": 0.96155,
+   "moved_steps": 11.0,
+   "slowest_replan_seconds": 0.012,
+   "average_delay_change": -14.886,
+   "average_delay_change_ci": [
+    -15.758,
+    -13.151
+   ],
+   "worst_delay_change": -193.5205,
+   "worst_delay_change_ci": [
+    -204.859,
+    -170.961
+   ]
+  },
+  {
+   "scenario": "S4",
+   "planner": "rl-best",
+   "order_sets": 10,
+   "average_delay": 0.0,
+   "priority_delay": 0.0,
+   "worst_delay": 0.0,
+   "on_time_share": 1.0,
+   "moved_steps": 5.0,
+   "slowest_replan_seconds": 0.758,
+   "average_delay_change": -14.886,
+   "average_delay_change_ci": [
+    -15.758,
+    -13.89
+   ],
+   "worst_delay_change": -193.5205,
+   "worst_delay_change_ci": [
+    -204.859,
+    -180.56900000000002
    ]
   },
   {
@@ -865,6 +1033,48 @@
   },
   {
    "scenario": "S5",
+   "planner": "rl",
+   "order_sets": 10,
+   "average_delay": 95.98400000000001,
+   "priority_delay": 68.4865,
+   "worst_delay": 220.82,
+   "on_time_share": 0.25,
+   "moved_steps": 13.5,
+   "slowest_replan_seconds": 0.017,
+   "average_delay_change": -264.775,
+   "average_delay_change_ci": [
+    -276.133,
+    -244.811
+   ],
+   "worst_delay_change": -211.51349999999996,
+   "worst_delay_change_ci": [
+    -242.973,
+    -195.934
+   ]
+  },
+  {
+   "scenario": "S5",
+   "planner": "rl-best",
+   "order_sets": 10,
+   "average_delay": 85.851,
+   "priority_delay": 65.11699999999999,
+   "worst_delay": 212.854,
+   "on_time_share": 0.25,
+   "moved_steps": 12.0,
+   "slowest_replan_seconds": 1.345,
+   "average_delay_change": -278.9475,
+   "average_delay_change_ci": [
+    -283.55649999999997,
+    -256.2095
+   ],
+   "worst_delay_change": -223.18,
+   "worst_delay_change_ci": [
+    -243.29799999999997,
+    -194.5245
+   ]
+  },
+  {
+   "scenario": "S5",
    "planner": "cpsat",
    "order_sets": 10,
    "average_delay": 80.3295,
@@ -1050,6 +1260,48 @@
    "worst_delay_change_ci": [
     -223.03099999999998,
     -177.73999999999998
+   ]
+  },
+  {
+   "scenario": "S6",
+   "planner": "rl",
+   "order_sets": 10,
+   "average_delay": 0.9359999999999999,
+   "priority_delay": 0.7825,
+   "worst_delay": 21.834000000000003,
+   "on_time_share": 0.88,
+   "moved_steps": 124.0,
+   "slowest_replan_seconds": 0.168,
+   "average_delay_change": -159.0745,
+   "average_delay_change_ci": [
+    -179.213,
+    -148.17600000000002
+   ],
+   "worst_delay_change": -195.54899999999998,
+   "worst_delay_change_ci": [
+    -209.242,
+    -176.13299999999998
+   ]
+  },
+  {
+   "scenario": "S6",
+   "planner": "rl-best",
+   "order_sets": 10,
+   "average_delay": 0.5345,
+   "priority_delay": 0.427,
+   "worst_delay": 12.968,
+   "on_time_share": 0.94,
+   "moved_steps": 120.0,
+   "slowest_replan_seconds": 13.984,
+   "average_delay_change": -160.237,
+   "average_delay_change_ci": [
+    -179.3875,
+    -150.44
+   ],
+   "worst_delay_change": -201.62900000000002,
+   "worst_delay_change_ci": [
+    -220.299,
+    -187.59599999999998
    ]
   },
   {
@@ -1243,6 +1495,48 @@
   },
   {
    "scenario": "S7",
+   "planner": "rl",
+   "order_sets": 10,
+   "average_delay": 68.91749999999999,
+   "priority_delay": 49.1375,
+   "worst_delay": 141.8105,
+   "on_time_share": 0.25,
+   "moved_steps": 11.0,
+   "slowest_replan_seconds": 0.048,
+   "average_delay_change": -152.9685,
+   "average_delay_change_ci": [
+    -165.2175,
+    -109.775
+   ],
+   "worst_delay_change": -135.1285,
+   "worst_delay_change_ci": [
+    -153.832,
+    -97.11600000000001
+   ]
+  },
+  {
+   "scenario": "S7",
+   "planner": "rl-best",
+   "order_sets": 10,
+   "average_delay": 60.114000000000004,
+   "priority_delay": 45.1875,
+   "worst_delay": 150.0805,
+   "on_time_share": 0.25,
+   "moved_steps": 10.0,
+   "slowest_replan_seconds": 1.491,
+   "average_delay_change": -155.27949999999998,
+   "average_delay_change_ci": [
+    -172.964,
+    -114.457
+   ],
+   "worst_delay_change": -120.01299999999999,
+   "worst_delay_change_ci": [
+    -151.08300000000003,
+    -68.86300000000001
+   ]
+  },
+  {
+   "scenario": "S7",
    "planner": "cpsat",
    "order_sets": 10,
    "average_delay": 56.481,
@@ -1432,6 +1726,48 @@
   },
   {
    "scenario": "S8",
+   "planner": "rl",
+   "order_sets": 10,
+   "average_delay": 0.0,
+   "priority_delay": 0.0,
+   "worst_delay": 0.0,
+   "on_time_share": 1.0,
+   "moved_steps": 12.0,
+   "slowest_replan_seconds": 0.019,
+   "average_delay_change": -40.435500000000005,
+   "average_delay_change_ci": [
+    -45.04,
+    -29.969
+   ],
+   "worst_delay_change": -68.7025,
+   "worst_delay_change_ci": [
+    -78.656,
+    -59.183
+   ]
+  },
+  {
+   "scenario": "S8",
+   "planner": "rl-best",
+   "order_sets": 10,
+   "average_delay": 0.0,
+   "priority_delay": 0.0,
+   "worst_delay": 0.0,
+   "on_time_share": 1.0,
+   "moved_steps": 7.0,
+   "slowest_replan_seconds": 1.085,
+   "average_delay_change": -40.435500000000005,
+   "average_delay_change_ci": [
+    -45.04,
+    -29.969
+   ],
+   "worst_delay_change": -68.7025,
+   "worst_delay_change_ci": [
+    -78.656,
+    -59.183
+   ]
+  },
+  {
+   "scenario": "S8",
    "planner": "cpsat",
    "order_sets": 10,
    "average_delay": 0.0,
@@ -1512,6 +1848,237 @@
    "worst_delay_change_ci": [
     -78.656,
     -59.183
+   ]
+  },
+  {
+   "scenario": "S9",
+   "planner": "wait",
+   "order_sets": 10,
+   "average_delay": 366.296,
+   "priority_delay": 330.1825,
+   "worst_delay": 450.35,
+   "on_time_share": 0.1667,
+   "moved_steps": 0.0,
+   "slowest_replan_seconds": 0.002,
+   "average_delay_change": 0.0,
+   "average_delay_change_ci": [
+    0.0,
+    0.0
+   ],
+   "worst_delay_change": 0.0,
+   "worst_delay_change_ci": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "scenario": "S9",
+   "planner": "fifo",
+   "order_sets": 10,
+   "average_delay": 85.598,
+   "priority_delay": 61.668,
+   "worst_delay": 249.8965,
+   "on_time_share": 0.3333,
+   "moved_steps": 13.0,
+   "slowest_replan_seconds": 0.002,
+   "average_delay_change": -274.9315,
+   "average_delay_change_ci": [
+    -287.235,
+    -257.9665
+   ],
+   "worst_delay_change": -201.103,
+   "worst_delay_change_ci": [
+    -219.76149999999998,
+    -180.9135
+   ]
+  },
+  {
+   "scenario": "S9",
+   "planner": "spt",
+   "order_sets": 10,
+   "average_delay": 142.80700000000002,
+   "priority_delay": 137.82600000000002,
+   "worst_delay": 488.20899999999995,
+   "on_time_share": 0.45835000000000004,
+   "moved_steps": 13.5,
+   "slowest_replan_seconds": 0.001,
+   "average_delay_change": -221.40099999999998,
+   "average_delay_change_ci": [
+    -239.651,
+    -198.952
+   ],
+   "worst_delay_change": 31.96599999999998,
+   "worst_delay_change_ci": [
+    -17.49000000000001,
+    50.023000000000025
+   ]
+  },
+  {
+   "scenario": "S9",
+   "planner": "edd",
+   "order_sets": 10,
+   "average_delay": 146.743,
+   "priority_delay": 110.703,
+   "worst_delay": 281.94849999999997,
+   "on_time_share": 0.25,
+   "moved_steps": 15.0,
+   "slowest_replan_seconds": 0.037,
+   "average_delay_change": -205.6255,
+   "average_delay_change_ci": [
+    -222.2775,
+    -180.471
+   ],
+   "worst_delay_change": -156.6765,
+   "worst_delay_change_ci": [
+    -183.86,
+    -147.89
+   ]
+  },
+  {
+   "scenario": "S9",
+   "planner": "slack",
+   "order_sets": 10,
+   "average_delay": 101.97749999999999,
+   "priority_delay": 83.4365,
+   "worst_delay": 215.9305,
+   "on_time_share": 0.25,
+   "moved_steps": 12.0,
+   "slowest_replan_seconds": 0.002,
+   "average_delay_change": -256.5835,
+   "average_delay_change_ci": [
+    -268.3165,
+    -238.41400000000002
+   ],
+   "worst_delay_change": -235.1735,
+   "worst_delay_change_ci": [
+    -260.8,
+    -212.529
+   ]
+  },
+  {
+   "scenario": "S9",
+   "planner": "rl",
+   "order_sets": 10,
+   "average_delay": 84.9425,
+   "priority_delay": 63.855999999999995,
+   "worst_delay": 188.553,
+   "on_time_share": 0.25,
+   "moved_steps": 9.5,
+   "slowest_replan_seconds": 0.064,
+   "average_delay_change": -279.601,
+   "average_delay_change_ci": [
+    -286.538,
+    -256.1105
+   ],
+   "worst_delay_change": -260.87699999999995,
+   "worst_delay_change_ci": [
+    -270.3355,
+    -236.9645
+   ]
+  },
+  {
+   "scenario": "S9",
+   "planner": "rl-best",
+   "order_sets": 10,
+   "average_delay": 83.3845,
+   "priority_delay": 62.478,
+   "worst_delay": 199.648,
+   "on_time_share": 0.25,
+   "moved_steps": 10.5,
+   "slowest_replan_seconds": 1.74,
+   "average_delay_change": -280.6205,
+   "average_delay_change_ci": [
+    -288.372,
+    -256.8725
+   ],
+   "worst_delay_change": -244.697,
+   "worst_delay_change_ci": [
+    -269.0485,
+    -220.253
+   ]
+  },
+  {
+   "scenario": "S9",
+   "planner": "cpsat",
+   "order_sets": 10,
+   "average_delay": 73.612,
+   "priority_delay": 55.570499999999996,
+   "worst_delay": 337.6705,
+   "on_time_share": 0.25,
+   "moved_steps": 10.0,
+   "slowest_replan_seconds": 4.687,
+   "average_delay_change": -289.0625,
+   "average_delay_change_ci": [
+    -297.49,
+    -263.485
+   ],
+   "worst_delay_change": -99.7575,
+   "worst_delay_change_ci": [
+    -173.81,
+    -79.89549999999997
+   ]
+  },
+  {
+   "scenario": "S9",
+   "planner": "cpsat-worst",
+   "order_sets": 10,
+   "average_delay": 82.31899999999999,
+   "priority_delay": 63.1345,
+   "worst_delay": 188.774,
+   "on_time_share": 0.25,
+   "moved_steps": 8.0,
+   "slowest_replan_seconds": 0.888,
+   "average_delay_change": -280.9095,
+   "average_delay_change_ci": [
+    -290.053,
+    -257.726
+   ],
+   "worst_delay_change": -260.87699999999995,
+   "worst_delay_change_ci": [
+    -270.24800000000005,
+    -243.07399999999998
+   ]
+  },
+  {
+   "scenario": "S9",
+   "planner": "robust",
+   "order_sets": 10,
+   "average_delay": 73.51400000000001,
+   "priority_delay": 55.531499999999994,
+   "worst_delay": 331.7615,
+   "on_time_share": 0.25,
+   "moved_steps": 9.5,
+   "slowest_replan_seconds": 11.806,
+   "average_delay_change": -288.1985,
+   "average_delay_change_ci": [
+    -297.49,
+    -262.9765
+   ],
+   "worst_delay_change": -111.02699999999999,
+   "worst_delay_change_ci": [
+    -162.0975,
+    -73.64220000000185
+   ]
+  },
+  {
+   "scenario": "S9",
+   "planner": "oracle",
+   "order_sets": 10,
+   "average_delay": 73.16499999999999,
+   "priority_delay": 55.286500000000004,
+   "worst_delay": 344.71000000000004,
+   "on_time_share": 0.3333,
+   "moved_steps": 9.0,
+   "slowest_replan_seconds": 4.754,
+   "average_delay_change": -292.5235,
+   "average_delay_change_ci": [
+    -299.089,
+    -270.9205
+   ],
+   "worst_delay_change": -94.86949999999999,
+   "worst_delay_change_ci": [
+    -196.135,
+    -65.39099999999996
    ]
   }
  ]
